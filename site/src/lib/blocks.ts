@@ -1,4 +1,4 @@
-import { DOORS } from '../consts.ts';
+import { DOORS, SITE } from '../consts.ts';
 /**
  * The editable surface of imaginationapplied.ai.
  *
@@ -47,9 +47,9 @@ export const BLOCKS: BlockDef[] = [
     page: `${IA} — SEO`,
     label: 'Home page SEO',
     defaultValue: {
-      title: 'Imagination Applied | AI Work Rehearsals for Teams',
+      title: 'Imagination Applied | AI Change, Keynotes & Advisory',
       description:
-        'Imagination Applied helps leaders and teams rehearse consequential AI work before the consequences are real.',
+        "Turn AI's possibilities into useful work with Josh Penzell through keynotes, focused change engagements, and ongoing advisory and coaching.",
     },
   },
   {
@@ -78,11 +78,11 @@ export const BLOCKS: BlockDef[] = [
     blockId: 'ia.seo.advisory.v2',
     type: 'seo',
     page: `${IA} — SEO`,
-    label: 'Executive advisory SEO',
+    label: 'Ongoing advisory and coaching SEO',
     defaultValue: {
-      title: 'Transformation Advisory',
+      title: 'Ongoing AI Advisory and Coaching',
       description:
-        'For leaders making consequential choices about direction, capability, work design, AI, and organizational change.',
+        'Work with Josh Penzell as a continuing thinking partner for AI decisions, leadership, and change. Regular conversations, review of real work, and agreed access.',
     },
   },
   {
@@ -93,7 +93,7 @@ export const BLOCKS: BlockDef[] = [
     defaultValue: {
       title: 'The Rehearsal Room',
       description:
-        'Build working proof, learn through bounded experiments, and transfer the practice until your team can run it without us.',
+        'Kickstart a meaningful change with sponsor preparation, a working session using your material, and follow-up after a real attempt.',
     },
   },
   {
@@ -104,7 +104,7 @@ export const BLOCKS: BlockDef[] = [
     defaultValue: {
       title: 'About',
       description:
-        'Imagination Applied is the company that brings Artistic Intelligence into organizations through AI work rehearsals, keynotes and Transformation Advisory.',
+        'Imagination Applied brings Artistic Intelligence into organizations through keynotes, focused change engagements, and ongoing advisory and coaching.',
     },
   },
   {
@@ -126,7 +126,7 @@ export const BLOCKS: BlockDef[] = [
     defaultValue: {
       title: 'Contact',
       description:
-        'Tell us what the work is actually about. Imagination Applied works with leaders and teams on AI work rehearsals, ongoing practice, keynotes and advisory.',
+        'Discuss your work with Josh Penzell: keynotes and interactive workshops, focused working engagements, and ongoing advisory and coaching.',
     },
   },
 
@@ -136,7 +136,7 @@ export const BLOCKS: BlockDef[] = [
     type: 'text',
     page: `${IA} — Home`,
     label: 'Hero headline (the final word renders in orange)',
-    defaultValue: 'Do not roll out the future. Rehearse it.',
+    defaultValue: SITE.hero,
   },
   {
     blockId: 'ia.home.hero.lede.v2',
@@ -144,7 +144,7 @@ export const BLOCKS: BlockDef[] = [
     page: `${IA} — Home`,
     label: 'Hero supporting line',
     defaultValue:
-      'Bring one consequential workflow and the people who own it. We help your team direct AI, test human judgment and decide what to pilot, revise or stop.',
+      'Work with Josh Penzell to do that with imagination and judgment. Start with an audience you want to engage, a change you want to make, or the decisions you want to work through together.',
   },
   {
     blockId: 'ia.home.tension.heading',
@@ -177,13 +177,14 @@ export const BLOCKS: BlockDef[] = [
     blockId: 'ia.doors.items.v2',
     type: 'list',
     page: `${IA} — Ways to work together`,
-    label: 'The four ways to work together',
+    label: 'The three independent ways to work together',
     itemTitleKey: 'title',
     itemFields: [
       { key: 'title', label: 'Title', type: 'text' },
       { key: 'href', label: 'Page path', type: 'url' },
       { key: 'for', label: 'Who it is for', type: 'textarea' },
       { key: 'outcome', label: 'Outcome', type: 'textarea' },
+      { key: 'cta', label: 'Link label', type: 'text', optional: true },
     ],
     defaultValue: DOORS,
   },
@@ -194,8 +195,7 @@ export const BLOCKS: BlockDef[] = [
     type: 'text',
     page: `${IA} — Global`,
     label: 'Company description (footer, meta, JSON-LD)',
-    defaultValue:
-      'Imagination Applied helps leaders and teams rehearse consequential AI work before the consequences are real.',
+    defaultValue: SITE.description,
   },
   {
     blockId: 'ia.global.contactEmail',
