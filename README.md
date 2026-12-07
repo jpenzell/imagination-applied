@@ -69,7 +69,7 @@ Three different, correct results. Not three copies of the homepage.
 endpoint. It needs three environment variables set in the Cloudflare Pages dashboard
 (never in this repo): `RESEND_API_KEY`, `CONTACT_TO`, `CONTACT_FROM`.
 
-Site copy follows the Imagination Applied Brand Guide (v1.0, July 2026), which is
+Site copy follows the Imagination Applied Brand Guide (v2.2, December 6, 2026), which is
 authoritative over older website copy. Language in the publication follows that
 package's own `RELEASE_NOTES.md`, including its binding "Language to avoid" list.
 
