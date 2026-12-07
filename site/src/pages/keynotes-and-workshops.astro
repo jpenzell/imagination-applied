@@ -6,17 +6,9 @@ import { SITE, DOORS } from '../consts';
 
 const door = DOORS.find(door => door.title === 'Keynotes')!;
 
-// Canonical talk titles and subtitles: Brand Guide section 7, "The Public Talk
-// Portfolio". Titles are fixed -- older names are variants, not products.
+// Canonical featured portfolio: Brand Guide v2.1 (6 December 2026).
+// Rehearsing the Future and AI at the Speed of Live are one talk with two titles.
 const TALKS = [
-  {
-    title: 'Rehearsing the Future',
-    subtitle: 'Artistic Intelligence for the Age of AI',
-    role: 'Flagship conceptual keynote',
-    promise:
-      'AI has changed the script. This keynote shows leaders how to create direction, align an ensemble, and rehearse what comes next.',
-    when: 'When the event needs the full worldview, as an opening or closing keynote.',
-  },
   {
     title: 'Casting for Creativity',
     subtitle: 'How Great Teams Are Built, Not Born',
@@ -26,12 +18,21 @@ const TALKS = [
     when: 'When leaders need a practical language for how creativity happens between people.',
   },
   {
-    title: 'Human Caffeine',
-    subtitle: 'The Energy Behind the Presentation',
-    role: 'Communication and presence keynote or workshop',
+    title: 'Rehearsing the Future',
+    alternateTitle: 'AI at the Speed of Live',
+    subtitle: 'Artistic Intelligence for the Age of AI',
+    role: 'Flagship conceptual keynote',
     promise:
-      'A lively, practical session about attention, sensory design, and the human energy that makes an idea move.',
-    when: 'When presenters, facilitators, or leaders need the room to lean in and act.',
+      'AI has changed the script. This keynote shows leaders how to create direction, align an ensemble, and rehearse what comes next.',
+    when: 'When the event needs the full worldview, as an opening or closing keynote.',
+  },
+  {
+    title: 'AI for All Minds',
+    subtitle: 'Cognitive Diversity and AI',
+    role: 'Interactive keynote on cognitive diversity and inclusion',
+    promise:
+      'A keynote on cognitive diversity, neurodiversity, and what changes when humans and AI both interpret language differently.',
+    when: 'For inclusion, education, public sector, and accessibility conversations.',
   },
 ];
 
@@ -57,8 +58,8 @@ const meta = await seo('ia.seo.keynotes.v2', defaultSeo('ia.seo.keynotes.v2'));
     </p>
     <p>
       Josh does not give a lecture about creativity. He makes the room part of the work.
-      Depending on the topic, the audience may direct AI live, cast an ensemble, diagnose
-      the energy of a presentation, or rehearse a consequential choice. The argument moves
+      Depending on the topic, the audience may direct AI live, cast an ensemble, explore
+      cognitive differences, or rehearse a consequential choice. The argument moves
       because the room moves.
     </p>
 
@@ -71,6 +72,7 @@ const meta = await seo('ia.seo.keynotes.v2', defaultSeo('ia.seo.keynotes.v2'));
               <p class="eyebrow">{talk.role}</p>
               <h3 style="margin-top:0">{talk.title}</h3>
               <p class="muted">{talk.subtitle}</p>
+              {talk.alternateTitle && <p class="muted">Also presented as {talk.alternateTitle}</p>}
               <p>{talk.promise}</p>
               <p class="outcome">
                 <strong>Best fit</strong>
