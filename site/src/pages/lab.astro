@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { SITE } from '../consts';
+import { ORGANIZATION_ID } from '../lib/identity';
 
 const title = 'The Lab';
 const description =
@@ -52,10 +53,11 @@ const items = [
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'CollectionPage',
+  '@id': `${SITE.origin}/lab/#collection`,
   name: 'Imagination Applied Lab',
   url: `${SITE.origin}/lab/`,
   description,
-  publisher: { '@type': 'Organization', name: SITE.name, url: SITE.origin },
+  publisher: { '@id': ORGANIZATION_ID },
   hasPart: items.map((item) => ({
     '@type': 'WebApplication',
     name: item.title,
