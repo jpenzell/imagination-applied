@@ -1,6 +1,7 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import { PUBLICATIONS, SITE } from '../../../consts';
+import { ORGANIZATION_ID, PERSON_ID } from '../../../lib/identity';
 // The 2026 brief is staged by prebuild; the 2025 release remains a frozen archive.
 import { Content } from '../../../content/adoption-without-confidence.md';
 
@@ -37,26 +38,19 @@ const citation = `Penzell, J. (2026). ${pub.formalTitle}. Imagination Applied Pr
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'ScholarlyArticle',
+  '@id': `${pageUrl}#article`,
   headline: pub.title,
   alternativeHeadline: pub.formalTitle,
   description: pub.description,
   url: pageUrl,
-  mainEntityOfPage: { '@type': 'WebPage', '@id': pageUrl },
+  mainEntityOfPage: { '@id': `${pageUrl}#webpage` },
   datePublished: pub.datePublished,
   dateModified: pub.dateModified,
   inLanguage: 'en',
   version: pub.version,
   isPartOf: { '@type': 'PublicationIssue', name: pub.series },
-  author: {
-    '@type': 'Person',
-    name: pub.author,
-    url: SITE.founderSite,
-  },
-  publisher: {
-    '@type': 'Organization',
-    name: 'Imagination Applied Press',
-    url: SITE.origin,
-  },
+  author: { '@id': PERSON_ID },
+  publisher: { '@id': ORGANIZATION_ID },
   license: pub.licenseUrl,
   image: new URL(pub.ogImage, SITE.origin).href,
   codeRepository: pub.researchRepo,
