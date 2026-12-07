@@ -11,6 +11,7 @@
 import { SITE, NAV } from '../consts';
 import { text } from '../lib/content';
 import { defaultText } from '../lib/blocks';
+import { ENTITY_GRAPH, ORGANIZATION_ID, WEBSITE_ID } from '../lib/identity';
 
 interface Props {
   title: string;
@@ -50,6 +51,12 @@ const description_global = await text(
 
 const canonical = new URL(path, SITE.origin).href;
 const imageUrl = new URL(image, SITE.origin).href;
+// Dimensions are measured from the corresponding committed image files.
+const imageDimensions = image === SITE.ogImage
+  ? { width: 1200, height: 630 }
+  : image === '/publications/adoption-without-confidence/daily-use-by-attitude-2026.png'
+    ? { width: 1980, height: 1144 }
+    : null;
 const defaultJsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -59,8 +66,8 @@ const defaultJsonLd = {
       url: canonical,
       name: title,
       description,
-      isPartOf: { '@id': `${SITE.origin}/#website` },
-      about: { '@id': `${SITE.origin}/#organization` },
+      isPartOf: { '@id': WEBSITE_ID },
+      about: { '@id': ORGANIZATION_ID },
       inLanguage: 'en',
     },
     {
@@ -74,7 +81,15 @@ const defaultJsonLd = {
     },
   ],
 };
-const resolvedJsonLd = jsonLd ?? defaultJsonLd;
+const pageEntities = jsonLd
+  ? Array.isArray(jsonLd['@graph'])
+    ? jsonLd['@graph']
+    : [Object.fromEntries(Object.entries(jsonLd).filter(([key]) => key !== '@context'))]
+  : [];
+const resolvedJsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [...ENTITY_GRAPH, ...defaultJsonLd['@graph'], ...pageEntities],
+};
 
 // Home gets the bare brand name; every other page is suffixed, so no two pages
 // can share a <title>.
@@ -99,6 +114,8 @@ const fullTitle = path === '/' ? title : `${title} | ${SITE.name}`;
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={imageUrl} />
     <meta property="og:image:alt" content={imageAlt} />
+    {imageDimensions && <meta property="og:image:width" content={imageDimensions.width} />}
+    {imageDimensions && <meta property="og:image:height" content={imageDimensions.height} />}
     <meta property="og:locale" content="en_US" />
 
     <meta name="twitter:card" content="summary_large_image" />
@@ -196,13 +213,13 @@ const fullTitle = path === '/' ? title : `${title} | ${SITE.name}`;
         <div class="house-item">
           <p class="house-label">The company</p>
           <p class="house-name">Imagination Applied</p>
-          <p class="muted">Where teams rehearse consequential AI work. Explore <a href="/rehearsal-room/">The Rehearsal Room</a>.</p>
+          <p class="muted">Keynotes, focused working engagements, and <a href="/executive-advisory/">ongoing advisory and coaching</a>.</p>
         </div>
         <div class="house-item">
           <p class="house-label">The voice</p>
           <p class="house-name">Josh Penzell</p>
           <p class="muted">
-            Keynotes, writing, and the book live at
+            Meet the speaker, advisor, and author at
             <a href={SITE.founderSite}>joshpenzell.com</a>.
           </p>
         </div>
