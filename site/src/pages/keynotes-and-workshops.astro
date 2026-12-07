@@ -3,8 +3,9 @@ import Base from '../layouts/Base.astro';
 import { seo } from '../lib/content';
 import { defaultSeo } from '../lib/blocks';
 import { SITE, DOORS } from '../consts';
+import { ORGANIZATION_ID } from '../lib/identity';
 
-const door = DOORS.find(door => door.title === 'Keynotes')!;
+const door = DOORS.find(door => door.href === '/keynotes-and-workshops/')!;
 
 // Canonical featured portfolio: Brand Guide v2.1 (6 December 2026).
 // Rehearsing the Future and AI at the Speed of Live are one talk with two titles.
@@ -38,12 +39,36 @@ const TALKS = [
 
 // Editable from the joshpenzell.com admin; falls back to the default above.
 const meta = await seo('ia.seo.keynotes.v2', defaultSeo('ia.seo.keynotes.v2'));
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  '@id': `${SITE.origin}/keynotes-and-workshops/#service`,
+  name: door.title,
+  description: meta.description,
+  url: `${SITE.origin}/keynotes-and-workshops/`,
+  provider: { '@id': ORGANIZATION_ID },
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: 'Featured speaking portfolio',
+    itemListElement: TALKS.map(talk => ({
+      '@type': 'Offer',
+      itemOffered: {
+        '@type': 'Service',
+        name: talk.title,
+        ...(talk.alternateTitle ? { alternateName: talk.alternateTitle } : {}),
+        description: talk.promise,
+        provider: { '@id': ORGANIZATION_ID },
+      },
+    })),
+  },
+};
 ---
 
 <Base
   title={meta.title}
   description={meta.description}
   path="/keynotes-and-workshops/"
+  jsonLd={jsonLd}
 >
   <section class="wrap page-head">
     <p class="eyebrow">Ways to work together</p>
@@ -90,8 +115,8 @@ const meta = await seo('ia.seo.keynotes.v2', defaultSeo('ia.seo.keynotes.v2'));
 
     <div class="section-rule">
       <h2>Bring the idea into the work</h2>
-      <p>A keynote creates shared language. The Rehearsal Room gives a team the chance to use it on a real workflow. Choose a One-Day AI Work Lab or a 30-Day AI Work Rehearsal, then build an ongoing practice from what the team learns.</p>
-      <p><a href="/rehearsal-room/">Explore The Rehearsal Room →</a></p>
+      <p>A keynote creates shared language. A focused working engagement gives a team a way to try an approach and review what happens. Ongoing advisory and coaching provides a continuing thinking partner. Each is a direct way to work with Josh; a keynote is not a prerequisite.</p>
+      <p><a href="/rehearsal-room/">Explore focused working engagements →</a> · <a href="/executive-advisory/">Explore ongoing advisory and coaching →</a></p>
     </div>
 
     <div class="section-rule">
@@ -102,6 +127,7 @@ const meta = await seo('ia.seo.keynotes.v2', defaultSeo('ia.seo.keynotes.v2'));
       </p>
       <div class="actions">
         <a class="btn" href={`${SITE.founderSite}/speaking`}>Bring Josh to your stage</a>
+        <a class="btn btn-secondary" href={`${SITE.founderSite}/videos`}>Watch Josh in action</a>
         <a class="btn btn-secondary" href="/contact/">Ask about a workshop</a>
       </div>
     </div>

@@ -1,7 +1,7 @@
 // Site-wide constants.
 //
 // Copy in this file is drawn from Josh_Penzell_Imagination_Applied_Brand_Guide_2026.docx
-// (v2.0, September 14, 2026), which the guide itself declares authoritative over older
+// (v2.2, December 6, 2026), which the guide itself declares authoritative over older
 // website copy. Where a line is quoted from the guide it is marked. Do not
 // replace guide language with a paraphrase without updating the guide first.
 
@@ -12,20 +12,21 @@ export const SITE = {
 
   /** Guide, section 3, "Recommended description". */
   description:
-    'Imagination Applied helps leaders and teams rehearse consequential AI work before the consequences are real.',
+    "Imagination Applied helps leaders and teams turn AI's possibilities into useful work, with imagination and judgment.",
 
   /** Guide, section 12, "Company Boilerplate". */
   boilerplate:
-    'Imagination Applied is the company that brings Artistic Intelligence into organizations. Founded by keynote speaker, advisor, and theater director Josh Penzell, it helps leaders and teams rehearse consequential AI work before the consequences are real. The Rehearsal Room brings people, workflows and AI together through the TheaterThink® method: Direct, Cast, Rehearse, Interpret.',
+    "Imagination Applied brings Artistic Intelligence into organizations through speaking, focused change engagements, and ongoing advisory and coaching. Engagements are shaped around the client's actual work and the people involved.",
 
   /** Company promise. */
-  hero: 'Do not roll out the future. Rehearse it.',
+  hero: "Turn AI's possibilities into useful work.",
 
   /** Guide, section 3, "Optional internal line". */
   tagline: 'Artistic Intelligence, applied.',
 
   founder: 'Josh Penzell',
-  founderSite: 'https://joshpenzell.com',
+  founderSite: 'https://www.joshpenzell.com',
+  consultation: 'https://meetings-na2.hubspot.com/josh-penzell/consultation',
   linkedin: 'https://www.linkedin.com/company/imaginationapplied',
 
   /**
@@ -41,12 +42,12 @@ export const SITE = {
 } as const;
 
 export const NAV = [
-  { href: '/rehearsal-room/', label: 'The Rehearsal Room' },
+  { href: '/keynotes-and-workshops/', label: 'Keynotes' },
+  { href: '/rehearsal-room/', label: 'Focused engagements' },
+  { href: '/executive-advisory/', label: 'Advisory & coaching' },
   { href: '/learning-design/', label: 'Learning design' },
   { href: '/case-studies/', label: 'Work' },
   { href: '/how-we-work/', label: 'How we work' },
-  { href: '/keynotes-and-workshops/', label: 'Keynotes' },
-  { href: '/executive-advisory/', label: 'Advisory' },
   { href: '/lab/', label: 'Lab' },
   { href: '/publications/', label: 'Research' },
   { href: '/about/', label: 'About' },
@@ -54,11 +55,27 @@ export const NAV = [
 ] as const;
 
 export const DOORS = [
- {href:'/learning-design/',title:'Learning Experience Design & Advisory',for:'Design useful learning with your team, from a focused review to a complete course or curriculum.',outcome:'Clear learning design, practical experiences and support through delivery. AI is optional.'},
- {href:'/keynotes-and-workshops/',title:'Keynotes',for:'Create shared language for leadership, creativity and AI with Josh in the room.',outcome:'A memorable experience and a next move people can use.'},
- {href:'/rehearsal-room/',title:'The Rehearsal Room',for:'Bring one real workflow and the people who own it. Try the work before the stakes are real.',outcome:'Observed risks, a rehearsed workflow and a Pilot / Revise / Stop decision.'},
- {href:'/rehearsal-room/#practice',title:'Rehearsal Practice',for:'Build capability through recurring scenes, coaching and failure drills.',outcome:'Evidence of performance and a practice the team can keep using.'},
- {href:'/executive-advisory/',title:'Transformation Advisory',for:'Work through consequential choices about AI, work design and human control.',outcome:'Direction, governance and a rehearsal plan for what comes next.'},
+  {
+    href: '/keynotes-and-workshops/',
+    title: 'Keynotes and interactive workshops',
+    for: "Open up what's possible. Give your audience a new way to understand AI and a practical opportunity to use their own judgment. Relevant examples and live exploration connect the ideas to their work.",
+    outcome: 'Relevant possibilities, shared language, participation, and a useful next step.',
+    cta: 'Bring Josh to your stage',
+  },
+  {
+    href: '/rehearsal-room/',
+    title: 'Focused working engagements',
+    for: "Kickstart a meaningful change. Choose where AI could make a useful difference and get a real attempt underway. We prepare with your sponsor, work with your team's material, and follow up after you try the approach.",
+    outcome: 'An agreed priority, a worked example or approach, clear responsibilities, and review after an actual attempt.',
+    cta: 'Explore a focused engagement',
+  },
+  {
+    href: '/executive-advisory/',
+    title: 'Ongoing advisory and coaching',
+    for: 'Keep moving with an advisor who knows your work. Bring the decisions and difficulties that emerge as you put AI to work. Regular conversations, review of actual work, and agreed access between meetings give you a continuing thinking partner.',
+    outcome: 'Regular working conversations, review of real work, coaching, and agreed access between meetings.',
+    cta: 'Explore ongoing advisory',
+  },
 ] as const;
 
 /** Canonical working arc, brand guide v2.0. */

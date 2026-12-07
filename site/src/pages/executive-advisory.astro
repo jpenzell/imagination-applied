@@ -2,86 +2,94 @@
 import Base from '../layouts/Base.astro';
 import { seo } from '../lib/content';
 import { defaultSeo } from '../lib/blocks';
-import { DOORS } from '../consts';
+import { SITE } from '../consts';
+import { ORGANIZATION_ID } from '../lib/identity';
 
-const door = DOORS.find(door => door.title === 'Transformation Advisory')!;
-
-// Editable from the joshpenzell.com admin; falls back to the default above.
 const meta = await seo('ia.seo.advisory.v2', defaultSeo('ia.seo.advisory.v2'));
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  '@id': `${SITE.origin}/executive-advisory/#service`,
+  name: 'Ongoing advisory and coaching',
+  description: meta.description,
+  url: `${SITE.origin}/executive-advisory/`,
+  provider: { '@id': ORGANIZATION_ID },
+};
 ---
 
-<Base title={meta.title} description={meta.description} path="/executive-advisory/">
-  <section class="wrap page-head">
-    <p class="eyebrow">Ways to work together</p>
-    <h1>Transformation Advisory</h1>
-    <p class="lede">{door.for}</p>
+<Base title={meta.title} description={meta.description} path="/executive-advisory/" jsonLd={jsonLd}>
+  <section class="wrap page-head" id="advisory">
+    <p class="eyebrow">Ongoing advisory and coaching</p>
+    <h1>Keep moving with an advisor who knows your work.</h1>
+    <p class="lede">
+      Bring the decisions, opportunities, and difficulties that emerge as you put AI to work.
+      Regular conversations, review of actual work, and agreed access between meetings give
+      you a continuing thinking partner. You can begin with this relationship.
+    </p>
+    <div class="actions">
+      <a class="btn" href={SITE.consultation}>Talk about ongoing advisory</a>
+    </div>
   </section>
 
   <section class="wrap page-body">
+    <h2>Work through what comes next</h2>
     <p>
-      <strong>Outcome.</strong>
-      {door.outcome}
+      Josh helps leaders and teams turn AI's possibilities into useful work, with imagination
+      and judgment. Together, we can choose what to try next, work through a change that's
+      getting stuck, prepare for an important conversation, or examine whether an
+      AI-assisted result is useful.
+    </p>
+    <p>
+      Coaching helps develop your judgment and leadership. Advisory work adds Josh's
+      perspective, recommendations, and critique. Both start with your actual work.
     </p>
 
     <div class="section-rule">
-      <h2>What this is for</h2>
+      <h2>A relationship shaped around the work</h2>
       <p>
-        Consequential decisions often arrive on an executive's desk disguised as smaller
-        questions: Which platform? Which team goes first? What should the program say?
-        Which idea deserves funding? Those are real questions, and they are often not the
-        decision that matters.
+        We agree who takes part, the rhythm of our conversations, what work we will review,
+        and the capacity reserved for your team. We also agree how you'll reach Josh between
+        meetings and when you can expect a response.
       </p>
       <p>
-        The decision that matters is what the work is actually about—and therefore what
-        should change, what should not, and what you would need to see to believe it is
-        working. Advisory work is where that gets settled before budget follows it.
+        Josh can work alongside your team or an implementation partner. We can also agree
+        on hands-on design and building as part of the engagement.
       </p>
-      <p class="pull">Do not spend beautifully against the wrong question.</p>
-    </div>
-
-    <div class="section-rule">
-      <h2>How it runs</h2>
       <p>
-        Advisory engagements are shaped around your calendar rather than a fixed
-        curriculum. In practice they tend to involve:
-      </p>
-      <ul>
-        <li>
-          <strong>Interpretation.</strong> Working through the choice in front of you and naming
-          what it is really a choice between.
-        </li>
-        <li>
-          <strong>Direction.</strong> Getting the leadership team into the same play, in language
-          the rest of the organization can act on.
-        </li>
-        <li>
-          <strong>Experiment design.</strong> Turning the direction into a small number of bounded
-          attempts with a stated cost, a stated duration, and an agreed way to read the result.
-        </li>
-        <li>
-          <strong>Interpretation again.</strong> Reading what actually happened, including the
-          parts that contradict the plan.
-        </li>
-      </ul>
-      <p>
-        The output is not a deck of recommendations. It is a set of decisions you can
-        defend and a rehearsal plan for the ones you cannot make yet.
+        Fees, timing, responsibilities, and delivery terms follow the scope we agree.
       </p>
     </div>
 
     <div class="section-rule">
-      <h2>What we will tell you</h2>
+      <h2>Bring the real decisions into the room</h2>
       <p>
-        If the evidence does not support a move, we will say so. Our published research
-        exists partly to hold ourselves to that standard: it states its own limitations in
-        the body of the work, and it says plainly where a result does not establish cause.
+        In multifamily, this might mean helping department leaders put AI to work while
+        keeping judgment and responsibility clear. For learning teams, it might mean
+        rethinking an experience. For an agency, it might mean exploring a new service
+        and helping people deliver it.
       </p>
       <p>
-        <a href="/publications/">See the research →</a>
+        These are possible starting points. The work takes its shape from your organization,
+        the people involved, and what you need to decide or make.
+      </p>
+      <p><a href="/how-we-work/">Explore the TheaterThink method →</a></p>
+    </div>
+
+    <div class="section-rule">
+      <h2>What are you working through?</h2>
+      <p>
+        Tell Josh what you'd like to change and where you're getting stuck.
+        We'll work out what kind of help would be useful.
       </p>
       <div class="actions">
-        <a class="btn" href="/contact/?topic=advisory">Start a conversation</a>
+        <a class="btn" href={SITE.consultation}>Talk about ongoing advisory</a>
+        <a class="btn btn-secondary" href="/contact/?topic=advisory">Send an inquiry</a>
       </div>
+      <p style="margin-top:1.5rem">
+        You can also begin with a <a href="/rehearsal-room/">focused working engagement</a>
+        or a <a href="/keynotes-and-workshops/">keynote or interactive workshop</a>.
+        Each is a direct way to work together.
+      </p>
     </div>
   </section>
 </Base>

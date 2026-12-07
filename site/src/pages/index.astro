@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import { seo, text, richtext, list } from '../lib/content';
 import { defaultSeo, defaultText, DEFAULTS } from '../lib/blocks';
 import { SITE, PRACTICE, PUBLICATIONS } from '../consts';
+import { ORGANIZATION_ID } from '../lib/identity';
 
 const pub = PUBLICATIONS[0];
 
@@ -30,73 +31,31 @@ interface Door {
   href: string;
   for: string;
   outcome: string;
+  cta?: string;
 }
 const doors = await list<Door>('ia.doors.items.v2', DEFAULTS['ia.doors.items.v2'] as Door[]);
 
-// The hero's last word carries the whole brand ("...Direct."), so it is set in
-// the accent. Split rather than hard-code, so an edited headline still works.
+// Accent the last word while retaining an editable headline.
 const words = headline.trim().split(/\s+/);
 const headLead = words.slice(0, -1).join(' ');
 const headTurn = words.at(-1) ?? '';
 
-// The entity graph. joshpenzell.com is the person, this is the company; saying
-// so explicitly in both directions is what lets a search engine treat them as
-// one body of work rather than two unrelated domains. This is the machine-
-// readable half of the cross-linking; the visible half is the footer and the
-// "Who is behind this" section.
-const orgId = `${SITE.origin}/#organization`;
-const personId = `${SITE.founderSite}/#person`;
-
 const jsonLd = {
   '@context': 'https://schema.org',
-  '@graph': [
-    {
-      '@type': 'Organization',
-      '@id': orgId,
-      name: SITE.name,
-      url: SITE.origin,
-      description: meta.description,
-      slogan: SITE.hero,
-      founder: { '@id': personId },
-      employee: { '@id': personId },
-      sameAs: [SITE.linkedin, SITE.founderSite],
-      knowsAbout: [
-        'Artistic Intelligence',
-        'Creativity',
-        'Imagination',
-        'Human judgment',
-        'TheaterThink',
-        'Prototyping',
-        'Capability building',
-        'Organizational change',
-        'Leadership development',
-        'Artificial intelligence',
-      ],
+  '@type': 'OfferCatalog',
+  '@id': `${SITE.origin}/#ways-to-work-together`,
+  name: 'Ways to work with Josh Penzell',
+  itemListElement: doors.map((door) => ({
+    '@type': 'Offer',
+    url: new URL(door.href, SITE.origin).href,
+    itemOffered: {
+      '@type': 'Service',
+      '@id': new URL(`${door.href}#service`, SITE.origin).href,
+      name: door.title,
+      description: door.for,
+      provider: { '@id': ORGANIZATION_ID },
     },
-    {
-      '@type': 'Person',
-      '@id': personId,
-      name: SITE.founder,
-      url: SITE.founderSite,
-      jobTitle: 'Keynote speaker, advisor, and author',
-      worksFor: { '@id': orgId },
-      founderOf: { '@id': orgId },
-      // sameAs is an identity claim, so every entry must be a URL that has
-      // been confirmed to exist. Josh's personal LinkedIn profile URL is not
-      // in here because LinkedIn returns 999 to any non-browser request, so it
-      // could not be verified -- and an unverified sameAs actively misinforms
-      // a crawler. Add it once the exact profile URL is confirmed.
-      sameAs: [SITE.founderSite, "https://www.linkedin.com/in/josh-penzell/"],
-    },
-    {
-      '@type': 'WebSite',
-      '@id': `${SITE.origin}/#website`,
-      url: SITE.origin,
-      name: SITE.name,
-      publisher: { '@id': orgId },
-      inLanguage: 'en',
-    },
-  ],
+  })),
 };
 ---
 
@@ -126,8 +85,8 @@ const jsonLd = {
     <h1>{headLead} <span class="turn">{headTurn}</span></h1>
     <p class="lede">{lede}</p>
     <div class="actions">
-      <a class="btn" href="/contact/?topic=rehearsal-day">Book a Rehearsal Room conversation</a>
-      <a class="btn btn-secondary" href="/rehearsal-room/">Explore the work labs</a>
+      <a class="btn" href={SITE.consultation}>Discuss your work with Josh</a>
+      <a class="btn btn-secondary" href="#ways-to-work-together">Explore ways to work together</a>
     </div>
   </section>
 
@@ -137,10 +96,10 @@ const jsonLd = {
     <p class="pull">Artistic Intelligence is what we use when the answer is not waiting to be found—it has to be made.</p>
   </section>
 
-  <section class="wrap section-rule">
+  <section class="wrap section-rule" id="ways-to-work-together">
     <h2>Ways to work together</h2>
     <p class="muted">
-      Start with the work in front of you: a learning experience, an AI workflow, a consequential decision or a room that needs new perspective.
+      Each engagement stands on its own. Start with the audience, challenge, or continuing relationship you need.
     </p>
     <ul class="cards">
       {
@@ -152,10 +111,15 @@ const jsonLd = {
               <strong>Outcome</strong>
               {door.outcome}
             </p>
+            <p><a href={door.href}>{door.cta ?? 'Explore this engagement'} →</a></p>
           </li>
         ))
       }
     </ul>
+    <p>
+      Working on a course or curriculum? Explore our{' '}
+      <a href="/learning-design/">learning experience design and advisory</a> work.
+    </p>
   </section>
 
   <section class="wrap section-rule">
@@ -264,7 +228,7 @@ const jsonLd = {
 
         <div class="actions">
           <a class="btn" href="/keynotes-and-workshops/">Bring it into the room</a>
-          <a class="btn btn-secondary" href="/contact/">Start a conversation</a>
+          <a class="btn btn-secondary" href={`${SITE.founderSite}/videos`}>Watch Josh in action</a>
         </div>
       </div>
     </div>
