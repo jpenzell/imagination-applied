@@ -6,7 +6,7 @@ published under the Open Research Series.
 This repository holds the site, the frozen 2025 research package, and public assets for the 2026 revision. Current analysis code and verification evidence are maintained in [ai-adoption-paradox](https://github.com/jpenzell/ai-adoption-paradox).
 
 ```
-site/                                    Astro site (static, zero client JavaScript)
+site/                                    Astro site and Cloudflare Pages Functions
 publications/adoption-without-confidence/       Frozen 2025 package, v3.1.0
 publications/adoption-without-confidence-2026/  2026 revision public assets, v3.2.0
 ```
@@ -39,6 +39,7 @@ Astro, built as static HTML and deployed to Cloudflare Pages.
 cd site
 npm install
 npm run dev      # http://localhost:4321
+npm test         # site regression tests
 npm run build    # -> site/dist
 ```
 
@@ -63,11 +64,14 @@ done
 
 Three different, correct results. Not three copies of the homepage.
 
-### Contact form
+### Contact and book waitlist
 
-`site/functions/api/contact.ts` is a Cloudflare Pages Function — the only dynamic
-endpoint. It needs three environment variables set in the Cloudflare Pages dashboard
-(never in this repo): `RESEND_API_KEY`, `CONTACT_TO`, `CONTACT_FROM`.
+Both forms send inquiries to the lead system on joshpenzell.com through Cloudflare
+Pages Functions. Set `PARTNER_SECRET` in the Pages environment to match
+`IA_PARTNER_SECRET` on the receiving app. Keep the values in the deployment
+secret stores. `LEADS_ENDPOINT` optionally overrides the production partner
+endpoint, and `CONTACT_FALLBACK` sets the email address displayed on failure.
+Use a separate receiving endpoint and matching secret for staging submissions.
 
 Site copy follows the Imagination Applied Brand Guide (v2.2, December 6, 2026), which is
 authoritative over older website copy. Language in the publication follows that

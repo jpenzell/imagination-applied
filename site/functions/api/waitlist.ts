@@ -1,3 +1,5 @@
+import { hasLeadReceipt } from '../../src/lib/lead-receipt.ts';
+
 // Cloudflare Pages Function — POST /api/waitlist
 //
 // Book-interest signups. Deliberately email-only: asking for a name and a
@@ -95,8 +97,13 @@ const handle: PagesFunction<Env> = async ({ request, env }) => {
     if (res.status === 429) {
       return problem('That is a few too many attempts at once. Please try again shortly.', 429, env);
     }
-    console.error('waitlist: leads endpoint returned', res.status, await res.text().catch(() => ''));
+    console.error('waitlist: leads endpoint returned', res.status);
     return problem('We could not record that just now. Please try again shortly.', 502, env);
+  }
+
+  if (!(await hasLeadReceipt(res))) {
+    console.error('waitlist: leads endpoint returned no confirmation');
+    return problem('We could not confirm that your email was added to the list.', 502, env);
   }
 
   return Response.redirect(new URL('/press/artistic-intelligence/thanks/', request.url).href, 303);

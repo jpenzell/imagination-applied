@@ -98,14 +98,14 @@ export const IMAGINATION_APPLIED_BLOCKS: SiteContentBlockDef[] = [
     "type": "text",
     "page": "Imagination Applied — Home",
     "label": "Hero headline (the final word renders in orange)",
-    "defaultValue": "Turn AI's possibilities into useful work."
+    "defaultValue": "Turn AI's possibilities into useful work, with imagination and judgment."
   },
   {
     "blockId": "ia.home.hero.lede.v2",
     "type": "text",
     "page": "Imagination Applied — Home",
     "label": "Hero supporting line",
-    "defaultValue": "Work with Josh Penzell to do that with imagination and judgment. Start with an audience you want to engage, a change you want to make, or the decisions you want to work through together."
+    "defaultValue": "Work with Imagination Applied through keynotes and interactive workshops, focused working engagements, or ongoing advisory and coaching. Start with the audience, change, or decision you have in mind."
   },
   {
     "blockId": "ia.home.tension.heading",

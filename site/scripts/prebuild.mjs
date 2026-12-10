@@ -58,6 +58,7 @@ async function main() {
 
   if (!existsSync(ROOT_CITATION)) throw new Error('Missing root CITATION.cff');
   await cp(ROOT_CITATION, path.join(publicDir, 'CITATION.cff'));
+  await cp(path.join(repoRoot, 'CITATION-2026-11-07.cff'), path.join(publicDir, 'CITATION-2026-11-07.cff'));
   await cp(path.join(repoRoot, 'CITATION-2025.cff'), path.join(publicDir, 'CITATION-2025.cff'));
 
   const currentDownloads = {

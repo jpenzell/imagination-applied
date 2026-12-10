@@ -1,13 +1,19 @@
 cff-version: 1.2.0
-message: "If you use this analysis, please cite this 2026 revision. The 2025 release has a separate archived DOI."
-title: "Adoption Without Confidence? Favorable Stance, Trust, and Reported AI-Use Frequency in the 2025 and 2026 Stack Overflow Surveys"
-type: report
-authors:
+message: "Use this citation for the four-year report published November 16, 2026. Citations for earlier editions appear in the publication archive."
+title: "Adoption without confidence? AI use, attitudes and trust across four annual surveys"
+authors: &authors
   - family-names: Penzell
     given-names: Josh
-date-released: 2026-11-07
-publisher: Imagination Applied Press
-version: 3.2.0
+date-released: "2026-11-16"
+preferred-citation:
+  type: report
+  title: "Adoption without confidence? AI use, attitudes and trust across four annual surveys"
+  authors: *authors
+  date-released: "2026-11-16"
+  publisher:
+    name: Imagination Applied Press
+  url: "https://imaginationapplied.ai/publications/adoption-without-confidence/"
+version: "Four-year edition"
 url: "https://imaginationapplied.ai/publications/adoption-without-confidence/"
 repository-code: "https://github.com/jpenzell/ai-adoption-paradox/tree/v3.2.0"
 keywords:

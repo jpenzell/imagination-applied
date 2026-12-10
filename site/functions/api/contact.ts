@@ -1,7 +1,8 @@
+import { hasLeadReceipt } from '../../src/lib/lead-receipt.ts';
+
 // Cloudflare Pages Function — POST /api/contact
 //
-// The only dynamic endpoint on the site. Every page remains static HTML; this
-// exists solely so the contact form has somewhere to post. It requires no
+// The contact and book-interest forms run as Pages Functions. This form requires no
 // client JavaScript: the form is a plain HTML POST and this replies with a
 // 303 redirect.
 //
@@ -153,11 +154,9 @@ const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     return problem('We could not deliver that message. Please try again shortly.', 502, env);
   }
 
-  // A missing API route can fall back to the SPA with HTTP 200. Never tell a
-  // visitor the inquiry was delivered when the upstream returned a web page.
-  if (!res.headers.get('content-type')?.toLowerCase().includes('application/json')) {
-    console.error('contact: leads endpoint returned an unexpected response type');
-    return problem('We could not confirm delivery. Please try again shortly.', 502, env);
+  if (!(await hasLeadReceipt(res))) {
+    console.error('contact: leads endpoint returned no confirmation');
+    return problem('We could not confirm that we received your message.', 502, env);
   }
 
   return Response.redirect(new URL('/contact/thanks/', request.url).href, 303);

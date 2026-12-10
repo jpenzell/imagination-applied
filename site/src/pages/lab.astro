@@ -9,6 +9,30 @@ const description =
 
 const items = [
   {
+    eyebrow: 'Attention experiment',
+    title: 'What Your Eyes Tell You',
+    description:
+      'Predict where your attention will go, then compare your prediction with a heatmap. Try the camera-based experiment or explore the example.',
+    href: 'https://www.joshpenzell.com/lab/attention?utm_source=imaginationapplied.ai&utm_medium=referral&utm_campaign=shared_lab&utm_content=attention',
+    cta: 'Explore attention',
+  },
+  {
+    eyebrow: 'Memory and confidence',
+    title: 'Are You Sure?',
+    description:
+      'Study a word list, recall what you saw and rate your confidence. Compare your recollection with the original list, individually or in a workshop.',
+    href: 'https://www.joshpenzell.com/lab/are-you-sure?utm_source=imaginationapplied.ai&utm_medium=referral&utm_campaign=shared_lab&utm_content=are_you_sure',
+    cta: 'Try the memory lab',
+  },
+  {
+    eyebrow: 'Human judgment and AI',
+    title: 'Who Did the Thinking?',
+    description:
+      'Change one input and see what happens to an AI model’s assessment of human contribution to writing.',
+    href: 'https://www.joshpenzell.com/lab/who-did-the-thinking?utm_source=imaginationapplied.ai&utm_medium=referral&utm_campaign=shared_lab&utm_content=who_did_the_thinking',
+    cta: 'Run the experiment',
+  },
+  {
     eyebrow: 'Transparent comparison model',
     title: 'Everyday Technology Impact Calculator',
     description:
@@ -71,8 +95,8 @@ const jsonLd = {
     <p class="eyebrow">Imagination Applied Lab</p>
     <h1>The rehearsal room for questions that need to be made visible.</h1>
     <p class="lede">
-      These are not polished answers disguised as tools. Each lab lets you change the
-      conditions, see what follows, and notice what the first version of the question left out.
+      Imagination Applied builds these experiments for the questions teams bring into the room.
+      Change an assumption, compare the results, or use an exercise with your team.
     </p>
     <div class="actions">
       <a class="btn" href="#instruments">Enter the Lab</a>
@@ -84,8 +108,7 @@ const jsonLd = {
     <p class="eyebrow">Compare. Diagnose. Rehearse. Question.</p>
     <h2>Choose the instrument that matches the thing you are trying to see.</h2>
     <p class="muted">
-      Results are useful starting points, not labels to obey. The interactive instruments are
-      hosted on Josh’s site so there is one maintained version, one evidence trail, and no drift.
+      Choose an experiment below. The links open the working instruments on joshpenzell.com.
     </p>
     <ul class="cards lab-grid">
       {
@@ -104,12 +127,12 @@ const jsonLd = {
   <section class="wrap section-rule">
     <div class="evidence-grid">
       <div class="evidence-copy">
-        <p class="eyebrow">The company and the guide</p>
-        <h2>The Lab belongs to Imagination Applied. Josh guides the inquiry.</h2>
+        <p class="eyebrow">Working with Imagination Applied</p>
+        <h2>Bring a Lab exercise to your team.</h2>
         <p>
-          Artistic Intelligence is the territory. TheaterThink is the method. Josh Penzell is
-          the guide. Imagination Applied turns the work into experiences, prototypes, and
-          capability that organizations can own.
+          In <a href="/rehearsal-room/">The Rehearsal Room</a>, Imagination Applied works with
+          your team on its own material. For Josh’s talks and writing on Artistic Intelligence,
+          visit <a href={SITE.founderSite}>joshpenzell.com</a>.
         </p>
       </div>
       <div class="card lab-principle">

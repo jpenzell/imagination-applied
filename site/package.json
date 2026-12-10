@@ -7,7 +7,8 @@
   },
   "scripts": {
     "dev": "node scripts/prebuild.mjs && astro dev",
-    "build": "node scripts/prebuild.mjs && astro build",
+    "build": "astro build",
+    "test": "node --experimental-strip-types --test test/*.test.mjs",
     "preview": "astro preview",
     "astro": "astro",
     "prebuild": "node scripts/prebuild.mjs",
