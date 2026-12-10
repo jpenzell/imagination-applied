@@ -144,7 +144,7 @@ export const BLOCKS: BlockDef[] = [
     page: `${IA} — Home`,
     label: 'Hero supporting line',
     defaultValue:
-      'Work with Josh Penzell to do that with imagination and judgment. Start with an audience you want to engage, a change you want to make, or the decisions you want to work through together.',
+      'Work with Imagination Applied through keynotes and interactive workshops, focused working engagements, or ongoing advisory and coaching. Start with the audience, change, or decision you have in mind.',
   },
   {
     blockId: 'ia.home.tension.heading',

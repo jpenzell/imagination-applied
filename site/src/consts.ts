@@ -19,7 +19,7 @@ export const SITE = {
     "Imagination Applied brings Artistic Intelligence into organizations through speaking, focused change engagements, and ongoing advisory and coaching. Engagements are shaped around the client's actual work and the people involved.",
 
   /** Company promise. */
-  hero: "Turn AI's possibilities into useful work.",
+  hero: "Turn AI's possibilities into useful work, with imagination and judgment.",
 
   /** Guide, section 3, "Optional internal line". */
   tagline: 'Artistic Intelligence, applied.',
@@ -98,10 +98,10 @@ export const PUBLICATIONS = [
     ogDescription:
       'Four annual Stack Overflow Developer Surveys, 2023 to 2026: AI use, attitudes and trust. Read the executive brief, full whitepaper, methods and limits.',
     formalTitle:
-      'Adoption Without Confidence? Favorable Stance, Trust, and Reported AI-Use Frequency in the 2025 and 2026 Stack Overflow Surveys',
+      'Adoption without confidence? AI use, attitudes and trust across four annual surveys',
     author: 'Josh Penzell',
-    version: '3.2.0',
-    datePublished: '2026-08-12',
+    edition: 'Four-year edition',
+    datePublished: '2026-11-16',
     dateModified: '2026-11-16',
     series: 'Open Research Series',
     license: 'MIT',

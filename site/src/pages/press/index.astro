@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { SITE, PUBLICATIONS } from '../../consts';
-import { SERIES, TOTAL_TITLES, BOOK } from '../../press';
+import { SERIES, BOOK } from '../../press';
 
 const pub = PUBLICATIONS[0];
 ---
@@ -44,7 +44,7 @@ const pub = PUBLICATIONS[0];
         <p>{pub.description}</p>
         <p class="outcome">
           <strong>2026 survey revision</strong>
-          Version {pub.version} · Updated {pub.dateModified}
+          {pub.edition} · Updated {pub.dateModified}
         </p>
       </div>
       <p style="margin-top:1.25rem"><a href="/publications/">All research →</a></p>
@@ -61,7 +61,7 @@ const pub = PUBLICATIONS[0];
           SERIES.map((s) => (
             <li class="card card-link">
               <h3 style="margin-top:0">
-                <a href={`https://press.imaginationapplied.ai/collections/${s.slug === "forgotten-playbook-library" ? "forgotten-playbook" : s.slug === "the-past-tests-you" ? "past-tests-you" : s.slug}/`}>{s.name}</a>
+                <a href={s.collection}>{s.name}</a>
               </h3>
               <p>{s.tagline}</p>
               <p class="outcome">

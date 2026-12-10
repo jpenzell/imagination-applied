@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this analysis, please cite this 2026 revision. The 2025 release has a separate archived DOI."
+title: "Adoption Without Confidence? Favorable Stance, Trust, and Reported AI-Use Frequency in the 2025 and 2026 Stack Overflow Surveys"
+type: report
+authors:
+  - family-names: Penzell
+    given-names: Josh
+date-released: 2026-11-07
+publisher: Imagination Applied Press
+version: 3.2.0
+url: "https://imaginationapplied.ai/publications/adoption-without-confidence/"
+repository-code: "https://github.com/jpenzell/ai-adoption-paradox/tree/v3.2.0"
+keywords:
+  - AI adoption
+  - developer survey
+  - attitude
+  - trust
+  - software engineering
+license: MIT

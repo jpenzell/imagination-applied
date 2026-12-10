@@ -43,7 +43,7 @@ const meta = await seo('ia.seo.publications', defaultSeo('ia.seo.publications'))
           pubs.map((pub) => (
             <li class="card card-link">
               <p class="eyebrow">
-                {pub.series} · v{pub.version}
+                {pub.series} · {pub.edition}
               </p>
               <h3 style="margin-top:0">
                 <a href={`/publications/${pub.slug}/`}>{pub.title}</a>

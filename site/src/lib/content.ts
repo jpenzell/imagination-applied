@@ -45,7 +45,7 @@ export interface SeoValue {
 // sets dashboard variables as process.env. Checking only one would make an
 // override set in the dashboard silently do nothing.
 function env(name: string): string | undefined {
-  const viteVal = (import.meta.env as Record<string, string | undefined>)[name];
+  const viteVal = import.meta.env?.[name];
   if (viteVal) return viteVal;
   return typeof process !== 'undefined' ? process.env?.[name] : undefined;
 }
@@ -53,12 +53,15 @@ function env(name: string): string | undefined {
 const ENDPOINT = env('CONTENT_API_URL') ?? 'https://joshpenzell.com/api/site-content';
 const TIMEOUT_MS = 8000;
 
-let cache: Map<string, unknown> | null = null;
+let pending: Promise<Map<string, unknown>> | undefined;
 let stats = { fetched: 0, ok: false };
 
-async function load(): Promise<Map<string, unknown>> {
-  if (cache) return cache;
-  cache = new Map();
+function load(): Promise<Map<string, unknown>> {
+  return pending ??= fetchContent();
+}
+
+async function fetchContent(): Promise<Map<string, unknown>> {
+  const cache = new Map<string, unknown>();
 
   // Opt out entirely (offline work, CI without network) without editing code.
   if (env('CONTENT_API_DISABLED') === 'true') {
