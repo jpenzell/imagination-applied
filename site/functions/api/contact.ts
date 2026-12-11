@@ -1,3 +1,4 @@
+import { RECEIPT_EVENT, privateRequest, sameOriginRequest } from '../../src/lib/inquiry-counts.ts';
 import { inquiryReference } from '../../src/lib/inquiry.ts';
 import { campaignToken, landingPath } from '../../src/lib/inquiry-attribution.ts';
 import { hasLeadReceipt } from '../../src/lib/lead-receipt.ts';
@@ -156,5 +157,9 @@ const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     return problem('We could not confirm that we received your message.', 502, env);
   }
 
+  const counted = form.getAll('countedStart');
+  if (counted.length === 1 && counted[0] === '1' && sameOriginRequest(request) && !privateRequest(request.headers)) {
+    console.log(JSON.stringify({ event: RECEIPT_EVENT }));
+  }
   return Response.redirect(new URL('/contact/thanks/', request.url).href, 303);
 };

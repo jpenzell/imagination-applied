@@ -50,6 +50,11 @@ const contactEmail = await text('ia.global.contactEmail', defaultText('ia.global
       <input type="hidden" name="utm_campaign" />
       <input type="hidden" name="utm_content" />
       <input type="hidden" name="landingPage" value="/contact/" />
+      <details id="form-counts" hidden>
+        <summary>Form privacy and usage counts</summary>
+        <p>We count first edits and confirmed deliveries without contact details or message text. Global Privacy Control, Do Not Track or a saved analytics opt-out turns counting off. You can always send the form.</p>
+        <label><input type="checkbox" id="allow-form-counts" checked /> Include this form in usage counts</label>
+      </details>
       <div class="field">
         <label for="name">Your name</label>
         <input id="name" name="name" type="text" required autocomplete="name" />
@@ -102,6 +107,19 @@ const contactEmail = await text('ia.global.contactEmail', defaultText('ia.global
   </section>
   <script>
     import { inquiryPrompt, inquiryReference } from '../lib/inquiry';
+    import { allowsFormCounts, watchInquiryCounts } from '../lib/inquiry-counts';
+
+    const form = document.querySelector<HTMLFormElement>('form[action="/api/contact"]');
+    const notice = document.querySelector<HTMLElement>('#form-counts');
+    const allowCounts = document.querySelector<HTMLInputElement>('#allow-form-counts');
+    const privacyAllowsCounts = () => allowsFormCounts(navigator, () => localStorage.getItem('cookieConsent'));
+    if (form && notice && allowCounts) {
+      notice.hidden = false;
+      const enabled = privacyAllowsCounts();
+      allowCounts.checked = enabled;
+      allowCounts.disabled = !enabled;
+      if (enabled) watchInquiryCounts(form, () => allowCounts.checked && privacyAllowsCounts());
+    }
 
     const params = new URLSearchParams(location.search);
     const requestedTopic = params.get('topic');
@@ -135,6 +153,9 @@ const contactEmail = await text('ia.global.contactEmail', defaultText('ia.global
 </Base>
 
 <style>
+  #form-counts { margin: 0 0 1rem; font-size: .875rem; }
+  #form-counts summary { cursor: pointer; }
+  #form-counts p { margin: .5rem 0; }
   .inquiry-reference { margin: 0 0 1.25rem; }
   .inquiry-reference label { cursor: pointer; }
 </style>
