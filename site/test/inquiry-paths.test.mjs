@@ -24,7 +24,7 @@ test('untagged referrals record fixed service labels without retaining a URL, qu
     assert.deepEqual(visit(referrer), { landingPage: '/case-studies/' });
   }
   const saved = { landingPage: '/lab/', utm_source: 'joshpenzell.com', utm_content: 'lab_company_cta' };
-  assert.deepEqual(inquiryAttribution('/contact/', '', 'https://www.google.com/', saved), saved);
+  assert.deepEqual(inquiryAttribution('/contact/', '', 'https://www.google.com/', saved), { landingPage: '/contact/', utm_source: 'google', utm_medium: 'organic' });
   assert.deepEqual(inquiryAttribution('/lab/', '?utm_source=linkedin', '', saved), { landingPage: '/lab/', utm_source: 'linkedin' });
 });
 

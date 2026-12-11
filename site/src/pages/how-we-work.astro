@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { seo } from '../lib/content';
 import { defaultSeo } from '../lib/blocks';
-import { PRACTICE, SITE } from '../consts';
+import { PRACTICE } from '../consts';
 
 // Editable from the joshpenzell.com admin; falls back to the default above.
 const meta = await seo('ia.seo.how-we-work.v2', defaultSeo('ia.seo.how-we-work.v2'));
@@ -98,7 +98,7 @@ const meta = await seo('ia.seo.how-we-work.v2', defaultSeo('ia.seo.how-we-work.v
       </p>
       <div class="actions">
         <a class="btn" href="/contact/">Talk about your work</a>
-        <a class="btn btn-secondary" href={SITE.founderSite}>Artistic Intelligence, the book</a>
+        <a class="btn btn-secondary" href="/press/artistic-intelligence/">Artistic Intelligence, the book</a>
       </div>
     </div>
   </section>

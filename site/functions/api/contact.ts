@@ -1,7 +1,8 @@
+import { forwardCount } from '../_lib/site-count.ts';
 import { RECEIPT_EVENT, privateRequest, sameOriginRequest } from '../../src/lib/inquiry-counts.ts';
 import { inquiryReference } from '../../src/lib/inquiry.ts';
-import { campaignToken, landingPath } from '../../src/lib/inquiry-attribution.ts';
-import { hasLeadReceipt } from '../../src/lib/lead-receipt.ts';
+import { campaignToken, landingPath, touchForRole } from '../../src/lib/inquiry-attribution.ts';
+import { leadReceipt } from '../../src/lib/lead-receipt.ts';
 
 // Cloudflare Pages Function — POST /api/contact
 //
@@ -45,17 +46,23 @@ function page(title: string, body: string, status: number): Response {
 <body><main id="main"><section class="wrap page-head">
 <h1>${title}</h1>${body}
 </section></main></body></html>`,
-    { status, headers: { 'content-type': 'text/html; charset=utf-8' } }
+    { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'private, no-store', 'referrer-policy': 'no-referrer' } }
   );
 }
 
-function problem(message: string, status: number, env: Env): Response {
+function escapeHtml(value: string): string {
+  return value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function problem(message: string, status: number, env: Env, retryFields?: Record<string, string>): Response {
+  const retry = retryFields ? `<form method="post" action="/api/contact">${Object.entries(retryFields).map(([key, value]) =>
+    `<input type="hidden" name="${escapeHtml(key)}" value="${escapeHtml(value)}">`).join('')}<button type="submit">Retry this message</button></form>` : '';
   const fallback = env.CONTACT_FALLBACK
-    ? ` Or email <a href="mailto:${env.CONTACT_FALLBACK}">${env.CONTACT_FALLBACK}</a>.`
+    ? ` Or email <a href="mailto:${escapeHtml(env.CONTACT_FALLBACK)}">${escapeHtml(env.CONTACT_FALLBACK)}</a>.`
     : '';
   return page(
     'That did not go through',
-    `<p class="lede">${message}</p><p><a href="/contact/">Back to the contact form</a>.${fallback}</p>`,
+    `<p class="lede">${message}</p>${retry}<p><a href="/contact/">Back to the contact form</a>.${fallback}</p>`,
     status
   );
 }
@@ -76,7 +83,7 @@ export const onRequest: PagesFunction<Env> = async (ctx) => {
   });
 };
 
-const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
+const onRequestPost: PagesFunction<Env> = async ({ request, env, waitUntil }) => {
   let form: FormData;
   try {
     form = await request.formData();
@@ -112,6 +119,34 @@ const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     return problem('The contact form is not finished being set up.', 500, env);
   }
 
+  const suppliedId = form.get('submissionId');
+  const validId = typeof suppliedId === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(suppliedId);
+  if (suppliedId && !validId) return problem('Please open a fresh contact form and try again.', 400, env);
+  const submissionId = validId ? suppliedId : crypto.randomUUID();
+  const collect = !privateRequest(request.headers);
+  const readTouch = (key: 'firstTouch' | 'latestTouch') => {
+    const raw = form.get(key);
+    if (!collect || typeof raw !== 'string' || raw.length > 1024) return;
+    try { return touchForRole(JSON.parse(raw), key); } catch { return; }
+  };
+  const firstTouch = readTouch('firstTouch');
+  const latestTouch = readTouch('latestTouch');
+  const active = firstTouch ?? latestTouch;
+  const campaignField = (key: 'utm_source' | 'utm_medium' | 'utm_campaign' | 'utm_content') =>
+    collect ? campaignToken(active ? active[key] : form.get(key)) : '';
+  const campaign = {
+    source: campaignField('utm_source'), medium: campaignField('utm_medium'),
+    name: campaignField('utm_campaign'), content: campaignField('utm_content'),
+  };
+  const landingPage = active?.landingPage || (collect && landingPath(form.get('landingPage'))) || '/contact/';
+  const retryFields: Record<string, string> = {
+    name, email, organization, topic, message, submissionId, landingPage,
+    utm_source: campaign.source, utm_medium: campaign.medium, utm_campaign: campaign.name, utm_content: campaign.content,
+  };
+  if (reference && typeof context === 'string') retryFields.context = context;
+  if (firstTouch) retryFields.firstTouch = JSON.stringify(firstTouch);
+  if (latestTouch) retryFields.latestTouch = JSON.stringify(latestTouch);
+
   let res: Response;
   try {
     res = await fetch(env.LEADS_ENDPOINT ?? DEFAULT_ENDPOINT, {
@@ -121,6 +156,7 @@ const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
         'x-partner-secret': env.PARTNER_SECRET,
       },
       body: JSON.stringify({
+        submissionId, firstTouch, latestTouch,
         email,
         name,
         organization,
@@ -128,38 +164,37 @@ const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
         message,
         sourceDetail: reference ? `imaginationapplied.ai/contact#${context}` : 'imaginationapplied.ai/contact',
         ...(reference && { inquiryContext: reference }),
-        campaign: {
-          source: campaignToken(form.get('utm_source')),
-          medium: campaignToken(form.get('utm_medium')),
-          name: campaignToken(form.get('utm_campaign')),
-          content: campaignToken(form.get('utm_content')),
-        },
-        landingPage: landingPath(form.get('landingPage')) || '/contact/',
+        campaign, landingPage,
       }),
     });
   } catch (err) {
     console.error('contact: leads endpoint unreachable', err);
-    return problem('We could not deliver that message. Please try again shortly.', 502, env);
+    return problem('We could not deliver that message. Please try again shortly.', 502, env, retryFields);
   }
 
   if (!res.ok) {
     console.error('contact: leads endpoint returned', res.status);
     // 429 is the rate limiter, and is worth saying plainly rather than
     // reporting as a generic failure the sender cannot act on.
+    if (res.status === 409) return problem('This submission was already used for a different inquiry. Open a fresh contact form to send a new message.', 409, env);
     if (res.status === 429) {
-      return problem('That is a few more messages than we allow at once. Please try again in a little while.', 429, env);
+      return problem('That is a few more messages than we allow at once. Please try again in a little while.', 429, env, retryFields);
     }
-    return problem('We could not deliver that message. Please try again shortly.', 502, env);
+    return problem('We could not deliver that message. Please try again shortly.', 502, env, retryFields);
   }
 
-  if (!(await hasLeadReceipt(res))) {
+  const receipt = await leadReceipt(res, validId ? submissionId : undefined);
+  if (!receipt) {
     console.error('contact: leads endpoint returned no confirmation');
-    return problem('We could not confirm that we received your message.', 502, env);
+    return problem('We could not confirm that we received your message.', 502, env, retryFields);
   }
 
   const counted = form.getAll('countedStart');
-  if (counted.length === 1 && counted[0] === '1' && sameOriginRequest(request) && !privateRequest(request.headers)) {
+  if (receipt === 'created' && counted.length === 1 && counted[0] === '1' && sameOriginRequest(request) && !privateRequest(request.headers)) {
     console.log(JSON.stringify({ event: RECEIPT_EVENT }));
+    if (form.get('dailyCount') === '1') {
+      waitUntil(forwardCount(env, new URL(request.url).origin, 'form_receipt', '/contact/', 'unknown'));
+    }
   }
   return Response.redirect(new URL('/contact/thanks/', request.url).href, 303);
 };

@@ -1,4 +1,5 @@
 ---
+import UsagePreference from "../components/UsagePreference.astro";
 // The single source of every page's head. This is the file that makes the
 // non-negotiable true: title, description, canonical, Open Graph and Twitter
 // tags are rendered into the raw HTML at build time. Astro ships no JavaScript
@@ -165,7 +166,8 @@ const fullTitle = path === '/' ? title : `${title} | ${SITE.name}`;
             <span class="wordmark-tag">{SITE.tagline}</span>
           </span>
         </a>
-        <nav aria-label="Primary">
+        <button class="nav-toggle" type="button" hidden aria-expanded="false" aria-controls="primary-navigation">Menu</button>
+        <nav id="primary-navigation" aria-label="Primary">
           <ul>
             {
               NAV.map((item) => (
@@ -184,7 +186,7 @@ const fullTitle = path === '/' ? title : `${title} | ${SITE.name}`;
       </div>
     </header>
 
-    <main id="main">
+    <main id="main" tabindex="-1">
       <slot />
     </main>
 
@@ -220,7 +222,7 @@ const fullTitle = path === '/' ? title : `${title} | ${SITE.name}`;
           <p class="house-label">The voice</p>
           <p class="house-name">Josh Penzell</p>
           <p class="muted">
-            Find Josh’s <a href={`${SITE.founderSite}/speaking`}>keynotes</a> and
+            Find Josh’s <a href={`${SITE.founderSite}/speaking`} referrerpolicy="no-referrer" data-ia-speaking={`footer_speaking_${path.split("/").filter(Boolean).join("_") || "home"}`}>keynotes</a> and
             <a href={`${SITE.founderSite}/ideas`}>writing</a> at joshpenzell.com.
           </p>
         </div>
@@ -232,6 +234,7 @@ const fullTitle = path === '/' ? title : `${title} | ${SITE.name}`;
         <div>
           <p class="footer-name">Imagination Applied</p>
           <p class="muted">{description_global}</p>
+          <UsagePreference />
         </div>
         <div class="footer-links">
           <p>
@@ -245,15 +248,83 @@ const fullTitle = path === '/' ? title : `${title} | ${SITE.name}`;
       </div>
     </footer>
     <script>
-      import { inquiryAttribution } from '../lib/inquiry-attribution';
-      let saved: unknown;
-      try { saved = JSON.parse(sessionStorage.getItem('ia-inquiry-attribution') || 'null'); } catch { /* Storage is optional. */ }
-      const attribution = inquiryAttribution(location.pathname, location.search, document.referrer, saved);
-      try { sessionStorage.setItem('ia-inquiry-attribution', JSON.stringify(attribution)); } catch { /* Form still works. */ }
-      for (const [key, value] of Object.entries(attribution)) {
-        const field = document.querySelector<HTMLInputElement>(`input[type="hidden"][name="${key}"]`);
-        if (field) field.value = value;
+      const toggle = document.querySelector<HTMLButtonElement>('.nav-toggle')!;
+      const navigation = document.querySelector<HTMLElement>('#primary-navigation')!;
+      const narrow = matchMedia('(max-width: 52rem)');
+
+      function setMenu(open: boolean) {
+        toggle.setAttribute('aria-expanded', String(open));
+        navigation.hidden = narrow.matches && !open;
       }
+
+      function updateNavigation() {
+        const toggleHadFocus = document.activeElement === toggle;
+        toggle.hidden = !narrow.matches;
+        setMenu(navigation.contains(document.activeElement));
+        if (toggleHadFocus && !narrow.matches) {
+          const link = navigation.querySelector<HTMLAnchorElement>('a[aria-current="page"]') ?? navigation.querySelector('a');
+          link?.focus();
+        }
+      }
+
+      toggle.addEventListener('click', () => setMenu(navigation.hidden));
+      navigation.parentElement!.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && narrow.matches && !navigation.hidden) {
+          setMenu(false);
+          toggle.focus();
+        }
+      });
+      narrow.addEventListener('change', updateNavigation);
+      updateNavigation();
+    </script>
+    <script>
+      import { companyLink, inquiryJourney } from '../lib/inquiry-attribution';
+      import { allowsFormCounts } from '../lib/inquiry-counts';
+
+      const key = 'ia-inquiry-attribution';
+      const permitted = () => allowsFormCounts(navigator, () => localStorage.getItem('cookieConsent'));
+      const links = document.querySelectorAll<HTMLAnchorElement>('a[data-ia-booking], a[data-ia-speaking], a[data-ia-lab]');
+      let mayReadArrival = permitted();
+      const updateJourney = () => {
+        const allowed = permitted();
+        if (!allowed) mayReadArrival = false;
+        let saved: unknown;
+        try {
+          if (allowed) saved = JSON.parse(sessionStorage.getItem(key) || 'null');
+          else sessionStorage.removeItem(key);
+        } catch { /* The form remains available with storage disabled. */ }
+        // A later opt-in can label future links without reattributing a previously private arrival.
+        const journey = inquiryJourney(location.pathname, mayReadArrival ? location.search : '', mayReadArrival ? document.referrer : '', saved);
+        if (allowed) {
+          try { sessionStorage.setItem(key, JSON.stringify(journey)); } catch { /* Same-page attribution only. */ }
+        }
+        const active = journey.firstTouch ?? journey.latestTouch;
+        const fields: Record<string, string> = {
+          firstTouch: journey.firstTouch ? JSON.stringify(journey.firstTouch) : '',
+          latestTouch: journey.latestTouch ? JSON.stringify(journey.latestTouch) : '',
+          landingPage: allowed ? active?.landingPage ?? journey.entry : '/contact/',
+          utm_source: active?.utm_source ?? '', utm_medium: active?.utm_medium ?? '',
+          utm_campaign: active?.utm_campaign ?? '', utm_content: active?.utm_content ?? '',
+        };
+        for (const [name, value] of Object.entries(fields)) {
+          const field = document.querySelector<HTMLInputElement>(`input[type="hidden"][name="${name}"]`);
+          if (field) field.value = value;
+        }
+        for (const link of links) {
+          link.href = companyLink(link.href, link.dataset.iaBooking || '', link.dataset.iaSpeaking || '', link.dataset.iaLab || '', allowed);
+          link.referrerPolicy = allowed ? 'strict-origin-when-cross-origin' : 'no-referrer';
+        }
+      };
+      updateJourney();
+      window.addEventListener('pageshow', updateJourney);
+      document.addEventListener('ia-usage-preference-change', updateJourney);
+      window.addEventListener('storage', event => { if (event.key === 'cookieConsent' || event.key === null) updateJourney(); });
+      // Re-read opt-out at action time, including preference changes made in this tab.
+      for (const link of links) {
+        link.addEventListener('click', updateJourney);
+        link.addEventListener('auxclick', updateJourney);
+      }
+      document.querySelector('form[action="/api/contact"]')?.addEventListener('submit', updateJourney);
     </script>
   </body>
 </html>

@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import HandoffExample from '../components/HandoffExample.astro';
 import { seo, text, richtext, list } from '../lib/content';
 import { defaultSeo, defaultText, DEFAULTS } from '../lib/blocks';
 import { SITE, PRACTICE, PUBLICATIONS } from '../consts';
@@ -15,7 +16,7 @@ const meta = await seo(
   defaultSeo('ia.seo.home.artistic-intelligence.v2')
 );
 const headline = await text('ia.home.hero.headline.v2', defaultText('ia.home.hero.headline.v2'));
-const lede = await text('ia.home.hero.lede.v2', defaultText('ia.home.hero.lede.v2'));
+const lede = await text('ia.home.hero.lede.v3', defaultText('ia.home.hero.lede.v3'));
 const tensionHeading = await text(
   'ia.home.tension.heading',
   defaultText('ia.home.tension.heading')
@@ -65,35 +66,31 @@ const jsonLd = {
   path="/"
   jsonLd={jsonLd}
 >
-  <section class="wrap hero">
-    {/* The mark's own gesture, drawn once: an idea leaving the head and going
-        somewhere. Decorative, so it is hidden from assistive tech. */}
-    <svg class="hero-path" viewBox="0 0 520 300" fill="none" aria-hidden="true">
-      <path
-        d="M8 286C96 250 176 196 246 132 296 86 344 44 404 24"
-        stroke="var(--teal)"
-        stroke-width="2"
-        stroke-dasharray="7 9"
-        stroke-linecap="round"
-        opacity="0.55"
-      />
-      <path d="M498 6 396 70l28 10z" fill="var(--magenta)" />
-      <path d="m498 6-74 74 11 40z" fill="var(--orange)" />
-    </svg>
-
-    <p class="eyebrow">{SITE.tagline}</p>
-    <h1>{headLead} <span class="turn">{headTurn}</span></h1>
-    <p class="lede">{lede}</p>
-    <div class="actions">
-      <a class="btn" href={SITE.consultation}>Discuss your work with Josh</a>
-      <a class="btn btn-secondary" href="#ways-to-work-together">Explore ways to work together</a>
+  <section class="wrap hero home-hero">
+    <div>
+      <h1>{headLead} <span class="turn">{headTurn}</span></h1>
+      <p class="lede">{lede}</p>
+      <div class="actions">
+        <a class="btn" href={SITE.consultation} referrerpolicy="no-referrer" data-ia-booking="home_primary">Discuss your work with Josh</a>
+        <a class="btn btn-secondary" href="/case-studies/">See what teams built</a>
+      </div>
     </div>
+    <HandoffExample compact />
   </section>
 
-  <section class="wrap section-rule">
-    <h2>{tensionHeading}</h2>
-    <div class="prose" set:html={tensionBody} />
-    <p class="pull">Artistic Intelligence is what we use when the answer is not waiting to be found—it has to be made.</p>
+  <section class="wrap section-rule project">
+    <div>
+      <p class="eyebrow">Featured client work</p>
+      <h2>How the Inclusion Academy gives educators a place to practice</h2>
+    </div>
+    <div>
+      <p>Special Olympics already had a self-paced course on inclusion in schools. For the
+        Academy’s Interactive Experience, educators make choices and write reflections.
+        Imagination Applied designed the interactions and directed the AI-assisted build.
+        Special Olympics’ experts owned the content and approved the language.</p>
+      <p>The Interactive Experience is available in six languages.</p>
+      <a href="/case-studies/#inclusion-academy">Read how the Interactive Experience was built →</a>
+    </div>
   </section>
 
   <section class="wrap section-rule" id="ways-to-work-together">
@@ -123,10 +120,17 @@ const jsonLd = {
   </section>
 
   <section class="wrap section-rule">
-    <h2>The method: direct, cast, rehearse, interpret</h2>
+    <h2>{tensionHeading}</h2>
+    <div class="prose" set:html={tensionBody} />
+    <p class="pull">Artistic Intelligence is what we use when the answer is not waiting to be found—it has to be made.</p>
+  </section>
+
+  <section class="wrap section-rule">
+    <h2>How we work through a decision</h2>
     <p>
-      Our practice is called TheaterThink. It is not a metaphor we decorate the work with.
-      It is how the work is actually run: four moves, with evidence guiding the next attempt.
+      A first draft can read well and still leave the next person guessing. In the
+      <a href="/case-studies/#work-sample">dispatch handoff example</a>, a team tries the
+      instructions against a late delivery. These four moves make up our TheaterThink practice.
     </p>
     <ol class="moves">
       {
@@ -142,33 +146,6 @@ const jsonLd = {
     <p style="margin-top:1.5rem">
       <a href="/how-we-work/">How we work, in detail →</a>
     </p>
-  </section>
-
-  <section class="wrap section-rule">
-    <h2>What we actually make</h2>
-    <p>
-      Sometimes the work is a decision. Sometimes it needs to become a thing people can
-      touch, try, and improve. We build the proof alongside the team, then transfer the
-      practice rather than creating permanent dependence on us.
-    </p>
-    <ul class="cards artifact-cards">
-      <li class="card">
-        <h3>Learning experiences</h3>
-        <p>Programs, labs, and interactive environments that change what people do—not only what they complete.</p>
-      </li>
-      <li class="card">
-        <h3>Decision tools</h3>
-        <p>Working aids, dashboards, and prototypes that make a consequential choice easier to see and test.</p>
-      </li>
-      <li class="card">
-        <h3>Workflows and automations</h3>
-        <p>Practical systems that put technology inside the work, with human judgment kept where it belongs.</p>
-      </li>
-      <li class="card">
-        <h3>Internal practice</h3>
-        <p>Facilitation guides, coaching, and team routines that let the capability keep moving after we leave.</p>
-      </li>
-    </ul>
   </section>
 
   <section class="wrap section-rule">
@@ -191,16 +168,15 @@ const jsonLd = {
           alt="Josh Penzell facilitating an audience exercise at InnovateQA 2026"
           loading="lazy"
         />
-        <figcaption>Founder-led work in the room · InnovateQA 2026 · Photo courtesy of InnovateQA</figcaption>
+        <figcaption>Josh at InnovateQA 2026 · Photo courtesy of InnovateQA</figcaption>
       </figure>
 
       <div class="evidence-copy">
-        <p class="eyebrow">Proof behind the practice</p>
-        <h2>The company is new. The practice isn't.</h2>
+        <p class="eyebrow">Keynotes and workshops</p>
+        <h2>Josh in the room</h2>
         <p>
-          Imagination Applied is the company around work Josh has been developing in
-          keynotes, labs, team sessions, and live builds. These publication-cleared
-          responses show what organizations have already experienced.
+          Josh leads participatory sessions for audiences and working teams. Here’s
+          how Special Olympics described his two Leadership Academy sessions.
         </p>
 
         <blockquote class="evidence-quote">
@@ -215,21 +191,9 @@ const jsonLd = {
           </footer>
         </blockquote>
 
-        <blockquote class="evidence-quote">
-          <p>
-            “The team continued to rave about it after you left and left the meeting
-            energized to think about AI differently and put Copilot to work!”
-          </p>
-          <footer>
-            <strong>A.J. Koenig</strong>
-            <span>Delicato Family Wines</span>
-          </footer>
-        </blockquote>
-
         <div class="actions">
-          <a class="btn" href="/case-studies/">See what teams built</a>
-          <a class="btn btn-secondary" href="/keynotes-and-workshops/">Explore keynotes and workshops</a>
-          <a class="btn btn-secondary" href={`${SITE.founderSite}/videos`}>Watch Josh in action</a>
+          <a class="btn" href="/keynotes-and-workshops/">Explore keynotes and workshops</a>
+          <a class="btn btn-secondary" referrerpolicy="no-referrer" data-ia-speaking="home_speaking" href={`${SITE.founderSite}/speaking`}>Watch Josh’s speaker reel</a>
         </div>
       </div>
     </div>
@@ -269,3 +233,14 @@ const jsonLd = {
     </div>
   </section>
 </Base>
+
+<style>
+  .home-hero, .project { display: grid; gap: clamp(1.5rem, 4vw, 4rem); align-items: center; }
+  .home-hero { padding-top: clamp(2.3rem, 6vw, 4.5rem); }
+  .project h2 { margin: 0; }
+  .project p:first-child { margin-top: 0; }
+  @media (min-width: 53rem) {
+    .home-hero { grid-template-columns: 1.15fr 0.85fr; }
+    .project { grid-template-columns: 0.85fr 1.15fr; }
+  }
+</style>
