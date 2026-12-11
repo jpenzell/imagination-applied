@@ -3,10 +3,10 @@ import Base from '../layouts/Base.astro';
 import { seo, text } from '../lib/content';
 import { defaultSeo, defaultText } from '../lib/blocks';
 import { SITE } from '../consts';
+import { inquiryPrompt } from '../lib/inquiry';
 
 // This page is fully static HTML. The form is a plain POST to a Cloudflare
-// Pages Function -- no client JavaScript, no third-party embed, and the page
-// still renders and submits with scripting disabled.
+// Pages Function. JavaScript enhances the topic, reference and attribution fields.
 
 // Editable from the joshpenzell.com admin; falls back to the default above.
 const meta = await seo('ia.seo.contact.v2', defaultSeo('ia.seo.contact.v2'));
@@ -35,12 +35,12 @@ const contactEmail = await text('ia.global.contactEmail', defaultText('ia.global
     </p>
     <p class="muted">
       Booking Josh for a stage? That goes through{' '}
-      <a href={`${SITE.founderSite}/speaking`}>joshpenzell.com</a>. Prefer plain email?
+      <a href={`${SITE.founderSite}/speaking`}>joshpenzell.com</a>. Prefer plain email?{' '}
       <Fragment set:html="<!--email_off-->" /><a href={`mailto:${contactEmail}`}>{contactEmail}</a><Fragment set:html="<!--/email_off-->" />.
     </p>
 
     <p class="muted">
-      Looking for Josh’s occasional notes on Artistic Intelligence?
+      Looking for Josh’s occasional notes on Artistic Intelligence?{' '}
       <a href={`${SITE.founderSite}/newsletter`}>Subscribe on Josh’s site</a>.
     </p>
 
@@ -79,11 +79,13 @@ const contactEmail = await text('ia.global.contactEmail', defaultText('ia.global
       </div>
 
       <div class="field">
-        <label for="message">What are you stuck on?</label>
-        <p class="hint">
-          Tell us the workflow, who is involved and what needs to change. Please leave out confidential information.
-        </p>
-        <textarea id="message" name="message" required></textarea>
+        <label for="message">What would you like to work on?</label>
+        <p class="hint" id="message-help"><span id="topic-prompt">{inquiryPrompt('')}</span> Please leave out confidential information.</p>
+        <textarea id="message" name="message" aria-describedby="message-help" required></textarea>
+      </div>
+
+      <div class="inquiry-reference" hidden>
+        <label><input type="checkbox" name="context" disabled checked /> Include <strong id="reference-label"></strong> with my inquiry</label>
       </div>
 
       <!-- Honeypot. Hidden from people, irresistible to naive bots. -->
@@ -94,12 +96,15 @@ const contactEmail = await text('ia.global.contactEmail', defaultText('ia.global
 
       <button class="btn" type="submit">Send</button>
       <p class="muted" style="font-size:0.82rem;margin-top:1rem">
-        We use your message to reply and manage your inquiry. Campaign labels help us understand how people find our services.
+        We use your message to reply and manage your inquiry. When you send it, we also receive the company page where your visit began and any campaign labels. For some visits we can identify the referring service, such as Google or LinkedIn.
       </p>
     </form>
   </section>
   <script>
-    const requestedTopic = new URLSearchParams(location.search).get('topic');
+    import { inquiryPrompt, inquiryReference } from '../lib/inquiry';
+
+    const params = new URLSearchParams(location.search);
+    const requestedTopic = params.get('topic');
     // Older inquiry links still select the corresponding current route.
     const legacyTopics: Record<string, string> = {
       'rehearsal-day': 'consulting',
@@ -108,6 +113,28 @@ const contactEmail = await text('ia.global.contactEmail', defaultText('ia.global
     };
     const topic = requestedTopic ? (legacyTopics[requestedTopic] ?? requestedTopic) : null;
     const select = document.querySelector<HTMLSelectElement>('#topic');
-    if (select && Array.from(select.options).some(option => option.value === topic)) select.value = topic!;
+    if (select) {
+      if (topic && Array.from(select.options).some(option => option.value === topic)) select.value = topic;
+      const prompt = document.querySelector('#topic-prompt');
+      const updatePrompt = () => { if (prompt) prompt.textContent = inquiryPrompt(select.value); };
+      updatePrompt();
+      select.addEventListener('change', updatePrompt);
+    }
+    const context = params.get('context');
+    const reference = inquiryReference(context);
+    const row = document.querySelector<HTMLElement>('.inquiry-reference');
+    const input = row?.querySelector('input');
+    const label = row?.querySelector('#reference-label');
+    if (context && reference && row && input && label) {
+      input.value = context;
+      input.disabled = false;
+      label.textContent = reference;
+      row.hidden = false;
+    }
   </script>
 </Base>
+
+<style>
+  .inquiry-reference { margin: 0 0 1.25rem; }
+  .inquiry-reference label { cursor: pointer; }
+</style>

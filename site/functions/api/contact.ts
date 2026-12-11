@@ -1,3 +1,5 @@
+import { inquiryReference } from '../../src/lib/inquiry.ts';
+import { campaignToken, landingPath } from '../../src/lib/inquiry-attribution.ts';
 import { hasLeadReceipt } from '../../src/lib/lead-receipt.ts';
 
 // Cloudflare Pages Function — POST /api/contact
@@ -30,14 +32,6 @@ const DEFAULT_ENDPOINT = 'https://joshpenzell.com/api/partner/leads';
 const MAX = { name: 120, email: 200, organization: 200, topic: 40, message: 6000 } as const;
 
 const TOPICS = new Set(['learning-design', 'rehearsal-day', 'rehearsal-30', 'practice', 'advisory', 'prototype', 'capability', 'consulting', 'workshop', 'speaking', 'research', 'other']);
-
-// Campaign fields are labels, never free text or contact information.
-function campaignToken(value: unknown): string {
-  return typeof value === 'string' && /^[a-z0-9][a-z0-9_.-]{0,99}$/i.test(value) ? value : '';
-}
-function landingPath(value: unknown): string {
-  return typeof value === 'string' && /^\/[a-z0-9/-]{0,239}$/i.test(value) && !value.startsWith('//') ? value : '';
-}
 
 function page(title: string, body: string, status: number): Response {
   // Plain HTML so a failure is readable without JavaScript, and styled with
@@ -108,6 +102,8 @@ const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     return problem('That email address does not look right.', 400, env);
   }
 
+  const context = form.get('context');
+  const reference = inquiryReference(context);
   const topic = TOPICS.has(topicRaw) ? topicRaw : 'other';
 
   if (!env.PARTNER_SECRET) {
@@ -129,7 +125,8 @@ const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
         organization,
         topic,
         message,
-        sourceDetail: 'imaginationapplied.ai/contact',
+        sourceDetail: reference ? `imaginationapplied.ai/contact#${context}` : 'imaginationapplied.ai/contact',
+        ...(reference && { inquiryContext: reference }),
         campaign: {
           source: campaignToken(form.get('utm_source')),
           medium: campaignToken(form.get('utm_medium')),
