@@ -123,9 +123,9 @@ const jsonLd = {
         items.map((item) => (
           <li class="card card-link lab-card">
             <p class="eyebrow">{item.eyebrow}</p>
-            <h3><a href={item.href} data-ia-lab={item.placement}>{item.title}</a></h3>
+            <h3><a href={item.href} referrerpolicy="no-referrer" data-ia-lab={item.placement}>{item.title}</a></h3>
             <p>{item.description}</p>
-            <p class="lab-cta"><a href={item.href} data-ia-lab={item.placement}>{item.cta} →</a></p>
+            <p class="lab-cta"><a href={item.href} referrerpolicy="no-referrer" data-ia-lab={item.placement}>{item.cta} →</a></p>
           </li>
         ))
       }
