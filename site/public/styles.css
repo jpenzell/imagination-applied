@@ -44,6 +44,7 @@
 }
 
 :root {
+  color-scheme: light dark;
   --navy: #0c306c;
   --navy-lift: #124191;
   --teal: #009078;
@@ -53,10 +54,9 @@
 
   /* Brand colours above are for graphics: rules, borders, arrows, the mark.
      Text needs more contrast than a logo does, so coloured *type* uses these
-     darker siblings. Same hues, WCAG AA on the paper ground. Measured, not
-     guessed: teal 5.34:1, orange 4.46:1 (AA large, near-AA normal). */
+     darker siblings for readable type on the paper ground. */
   --teal-text: #007662;
-  --orange-text: #c1530d;
+  --orange-text: #a64410;
 
   --ink: #0d1b2e;
   --ink-soft: #46566d;
@@ -67,7 +67,8 @@
   --wash: #f2f5f3;
 
   --link: var(--navy-lift);
-  --focus: var(--orange);
+  --focus: var(--orange-text);
+  --control-border: #74808d;
 
   --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --serif: 'Playfair Display', Charter, Georgia, serif;
@@ -94,6 +95,7 @@
     --panel: #141b25;
     --rule: #28313f;
     --wash: #121a22;
+    --control-border: #78879a;
 
     --link: var(--navy-lift);
   }
@@ -242,6 +244,58 @@ a:hover {
 .site-header nav a[aria-current='page'] {
   color: var(--ink);
   border-bottom-color: var(--orange);
+}
+
+.nav-toggle {
+  min-height: 44px;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--control-border);
+  border-radius: 2px;
+  background: var(--panel);
+  color: var(--ink);
+  font: 600 0.875rem var(--sans);
+  cursor: pointer;
+}
+.nav-toggle::after {
+  content: '';
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin: 0 0 0.18rem 0.5rem;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+.nav-toggle[aria-expanded='true']::after {
+  transform: rotate(225deg);
+  margin-bottom: -0.05rem;
+}
+@media (max-width: 52rem) {
+  .header-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+  }
+  .wordmark { justify-self: start; }
+  .site-header nav { grid-column: 1 / -1; }
+  .site-header nav ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    gap: 0 1rem;
+    max-width: none;
+  }
+  .site-header nav a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+@media (max-width: 24rem) {
+  .header-inner { padding-inline: 0.75rem; }
+  .wordmark { gap: 0.4rem; }
+  .wordmark img { width: 32px; height: auto; }
+  .nav-toggle { padding-inline: 0.5rem; }
 }
 
 /* ---------- type ---------- */
@@ -623,7 +677,7 @@ section {
 .btn:hover {
   background: var(--orange);
   border-color: var(--orange);
-  color: #fff;
+  color: #0d1b2e;
 }
 .btn:hover::after {
   transform: translateX(3px);
@@ -635,8 +689,8 @@ section {
 }
 .btn-secondary:hover {
   background: transparent;
-  color: var(--orange);
-  border-color: var(--orange);
+  color: var(--orange-text);
+  border-color: currentColor;
 }
 @media (prefers-color-scheme: dark) {
   /* On a dark ground the filled button's ground is a light navy, so its label
@@ -816,7 +870,7 @@ section {
   font-size: 0.95rem;
   color: var(--ink);
   background: var(--panel);
-  border: 1px solid var(--rule);
+  border: 1px solid var(--control-border);
   border-radius: 2px;
 }
 .field input:focus,
@@ -828,6 +882,7 @@ section {
   min-height: 9rem;
   resize: vertical;
 }
+.form input[type='checkbox'] { accent-color: var(--teal-text); }
 .hp {
   position: absolute;
   left: -9999px;

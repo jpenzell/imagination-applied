@@ -42,7 +42,7 @@ test('start endpoint accepts only the same-origin empty fixed event; its log has
   assert.deepEqual(log.mock.calls.map(c => c.arguments), [[JSON.stringify({event: START_EVENT})]]);
 });
 
-test('one real edit per render and one acknowledged marker for a submission', async (t) => {
+test('one real edit marks one eligible native submission, even before the start response', async (t) => {
   const pending = Promise.withResolvers();
   const fetch = t.mock.method(globalThis, 'fetch', () => pending.promise);
   const events = new Map();
@@ -59,13 +59,12 @@ test('one real edit per render and one acknowledged marker for a submission', as
   const [url, options] = fetch.mock.calls[0].arguments;
   assert.equal(url, '/api/inquiry-start'); assert.equal(options.credentials, 'omit'); assert.equal(options.body, undefined);
   assert.deepEqual(options.headers, {'X-IA-Event': START_EVENT});
-  events.get('submit')(); assert.equal(serialize(), null); // immediate submit never waits
-  pending.resolve(new Response(null, {status:204, headers:{'X-IA-Counted':'1'}}));
-  await pending.promise;
-  assert.equal(serialize(), null); // merely constructing FormData does not mark a measurement
+  assert.equal(serialize(), null); // inspecting FormData is not a submission
   allowed = false; events.get('submit')(); assert.equal(serialize(), null);
   allowed = true; events.get('submit')(); assert.equal(serialize(), '1');
-  events.get('submit')(); assert.equal(serialize(), null);
+  pending.resolve(new Response(null, {status:204, headers:{'X-IA-Counted':'1'}}));
+  await pending.promise;
+  events.get('submit')(); assert.equal(serialize(), null); // a late response cannot rearm the marker
 });
 
 test('only accepted measured submissions log a receipt, without contact data or lead ID', async (t) => {

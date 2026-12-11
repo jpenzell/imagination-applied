@@ -139,12 +139,12 @@ export const BLOCKS: BlockDef[] = [
     defaultValue: SITE.hero,
   },
   {
-    blockId: 'ia.home.hero.lede.v2',
+    blockId: 'ia.home.hero.lede.v3',
     type: 'text',
     page: `${IA} — Home`,
     label: 'Hero supporting line',
     defaultValue:
-      'Work with Imagination Applied through keynotes and interactive workshops, focused working engagements, or ongoing advisory and coaching. Start with the audience, change, or decision you have in mind.',
+      'Bring us a piece of work your team needs to improve. It might be a proposal everyone handles differently, a decision about where to use AI, or an online course that needs a practice exercise. We work through an example with the people responsible and help them decide what to try next.',
   },
   {
     blockId: 'ia.home.tension.heading',

@@ -1,0 +1,64 @@
+---
+interface Props { compact?: boolean }
+const { compact = false } = Astro.props;
+---
+<figure class:list={['sheet', { compact }]}>
+  <figcaption>
+    <span class="label">Fictional work sample</span>
+    <strong>Can the next shift act on this?</strong>
+  </figcaption>
+  <p class="setup">An AI-assisted handoff leaves a dispatcher with one loading dock and a late delivery.</p>
+  <div class="first">
+    <p class="label">First draft</p>
+    <p>“The truck is running late. Please monitor its progress and adjust the schedule <mark>as needed</mark>.”</p>
+  </div>
+  <div class="note">
+    <p class="label">Dispatcher’s note</p>
+    <p>Who makes the call? How late is too late?</p>
+  </div>
+  {compact ? (
+    <a href="/case-studies/#work-sample">Read the revised handoff →</a>
+  ) : (
+    <>
+      <div class="revision">
+        <p class="label">Revised handoff</p>
+        <p>At 4:30 p.m., the evening lead calls the carrier. Hold Door 2 only if the carrier confirms arrival by 5 p.m. Otherwise, release the dock and reserve a slot for tomorrow.</p>
+      </div>
+      <div class="check">
+        <p class="label">Try the rule</p>
+        <p>The carrier confirms arrival at 5:20 p.m. The evening lead releases Door 2.</p>
+      </div>
+    </>
+  )}
+</figure>
+<style>
+  .sheet {
+    margin: 0;
+    padding: clamp(1.2rem, 3vw, 2.5rem);
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    border-top: 4px solid var(--teal);
+    color: var(--ink);
+  }
+  .sheet figcaption strong {
+    display: block;
+    font: 700 clamp(1.65rem, 2.8vw, 2.35rem)/1.12 var(--serif);
+    margin: 0.35rem 0 0.75rem;
+    text-wrap: balance;
+  }
+  .sheet .label {
+    display: block;
+    color: var(--teal-text);
+    font: 700 0.76rem/1.4 var(--sans);
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+  }
+  .sheet p { margin: 0; }
+  .sheet .setup { color: var(--ink-soft); }
+  .first, .revision, .check { margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
+  .sheet .first > p:last-child, .revision > p:last-child { font: 500 1.12rem/1.55 var(--serif); margin-top: 0.3rem; }
+  mark { color: inherit; background: transparent; text-decoration: underline 2px var(--orange); text-underline-offset: 0.2em; }
+  .note { margin-top: 0.9rem; padding: 0.65rem 0.9rem; background: var(--wash); border-inline-start: 3px solid var(--orange); }
+  .sheet .note .label { color: var(--ink-soft); }
+  .compact > a { display: inline-block; margin-top: 1rem; }
+</style>

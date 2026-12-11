@@ -1,0 +1,59 @@
+<details class="usage-preference" hidden>
+  <summary>Usage preferences</summary>
+  <p>Optional counts show which pages people visit and which offers they open. We keep daily totals by page and source category. No contact details or visitor IDs are included.</p>
+  <label><input type="checkbox" id="ia-usage-preference" /> Allow usage counts on this site</label>
+  <p id="ia-usage-status" aria-live="polite"></p>
+</details>
+<script>
+  import { analyticsSignalBlocked, knownPage, optedIn, usageBucket } from '../lib/usage-counts';
+  const control = document.querySelector<HTMLInputElement>('#ia-usage-preference')!;
+  const status = document.querySelector<HTMLElement>('#ia-usage-status')!;
+  const read = () => localStorage.getItem('cookieConsent');
+  let countedView = false;
+  function count(event: 'page_view' | 'booking_click') {
+    if (!knownPage(location.pathname) || !optedIn(navigator, read)) return;
+    if (event === 'page_view' && countedView) return;
+    if (event === 'page_view') countedView = true;
+    void fetch('/api/site-count', {
+      method: 'POST', mode: 'same-origin', credentials: 'omit', referrerPolicy: 'origin',
+      headers: {'Content-Type': 'application/json'}, keepalive: true,
+      body: JSON.stringify({event, page: location.pathname, source: usageBucket(location.search, document.referrer)}),
+    }).catch(() => {});
+  }
+  control.closest('details')!.hidden = false;
+  control.checked = optedIn(navigator, read);
+  if (analyticsSignalBlocked(navigator)) {
+    control.disabled = true;
+    status.textContent = 'Your browser privacy signal turns counts off.';
+  }
+  control.addEventListener('change', () => {
+    try {
+      let otherPreferences = {};
+      try { otherPreferences = JSON.parse(read() ?? '{}') ?? {}; } catch { /* Replace invalid preference. */ }
+      localStorage.setItem('cookieConsent', JSON.stringify({...otherPreferences, analytics: control.checked}));
+      status.textContent = control.checked ? 'Usage counts are on.' : 'Usage counts are off.';
+      document.dispatchEvent(new Event('ia-usage-preference-change'));
+      if (control.checked) count('page_view');
+    } catch {
+      control.checked = false;
+      status.textContent = 'Your browser could not save this preference.';
+    }
+  });
+  window.addEventListener('storage', event => {
+    if (event.key !== 'cookieConsent' && event.key !== null) return;
+    control.checked = optedIn(navigator, read);
+    if (!control.disabled) status.textContent = control.checked ? 'Usage counts are on.' : 'Usage counts are off.';
+    document.dispatchEvent(new Event('ia-usage-preference-change'));
+  });
+  count('page_view');
+  document.addEventListener('click', event => {
+    const anchor = event.target instanceof Element && event.target.closest<HTMLAnchorElement>('a[href]');
+    if (event.isTrusted && anchor && anchor.hostname === 'meetings-na2.hubspot.com' && anchor.pathname === '/josh-penzell/consultation') count('booking_click');
+  });
+</script>
+<style>
+  .usage-preference { max-width: 36rem; margin-top: .5rem; font-size: .875rem; }
+  summary, label { cursor: pointer; }
+  p { margin-block: .5rem; }
+  #ia-usage-status:empty { display: none; }
+</style>

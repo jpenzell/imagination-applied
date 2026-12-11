@@ -8,6 +8,7 @@
 
 import { cp, mkdir, readFile, writeFile, rm } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -74,19 +75,18 @@ async function main() {
 
   // Four-year edition (November 2026). Staged under its own filenames so the
   // reading editions' relative links between brief, whitepaper and HTML resolve.
-  const fourYearDownloads = {
-    'adoption-without-confidence-executive-brief.pdf': 'adoption-without-confidence-executive-brief.pdf',
-    'adoption-without-confidence-full-whitepaper.pdf': 'adoption-without-confidence-full-whitepaper.pdf',
-    'executive-brief-reading-edition.html': 'executive-brief-reading-edition.html',
-    'report-reading-edition.html': 'report-reading-edition.html',
-    'report-reading-edition.md': 'report-reading-edition.md',
-    'MANIFEST-four-year.sha256': 'MANIFEST.sha256',
-  };
-  for (const [dest, src] of Object.entries(fourYearDownloads)) {
-    const from = path.join(fourYearPkg, src);
-    if (!existsSync(from)) throw new Error(`Missing four-year file: ${src}`);
-    await cp(from, path.join(publicDir, dest));
+  const manifest = await readFile(path.join(fourYearPkg, 'MANIFEST.sha256'), 'utf8');
+  for (const entry of manifest.trim().split(/\r?\n/)) {
+    const match = /^([a-f0-9]{64})  ([a-zA-Z0-9][\w.-]*)$/.exec(entry);
+    if (!match) throw new Error('Invalid four-year release manifest entry');
+    const [, expected, filename] = match;
+    const bytes = await readFile(path.join(fourYearPkg, filename));
+    if (createHash('sha256').update(bytes).digest('hex') !== expected) {
+      throw new Error(`Four-year release checksum mismatch: ${filename}`);
+    }
+    await writeFile(path.join(publicDir, filename), bytes);
   }
+  await writeFile(path.join(publicDir, 'MANIFEST-four-year.sha256'), manifest);
 
   // Figures, referenced relatively by the blog markdown.
   await cp(path.join(pkg, 'publication', 'assets'), path.join(publicDir, 'assets'), {

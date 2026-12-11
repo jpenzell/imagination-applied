@@ -13,7 +13,8 @@ const items = [
     title: 'What Your Eyes Tell You',
     description:
       'Predict where your attention will go, then compare your prediction with a heatmap. Try the camera-based experiment or explore the example.',
-    href: 'https://www.joshpenzell.com/lab/attention?utm_source=imaginationapplied.ai&utm_medium=referral&utm_campaign=shared_lab&utm_content=attention',
+    href: 'https://www.joshpenzell.com/lab/attention',
+    placement: 'attention',
     cta: 'Explore attention',
   },
   {
@@ -21,7 +22,8 @@ const items = [
     title: 'Are You Sure?',
     description:
       'Study a word list, recall what you saw and rate your confidence. Compare your recollection with the original list, individually or in a workshop.',
-    href: 'https://www.joshpenzell.com/lab/are-you-sure?utm_source=imaginationapplied.ai&utm_medium=referral&utm_campaign=shared_lab&utm_content=are_you_sure',
+    href: 'https://www.joshpenzell.com/lab/are-you-sure',
+    placement: 'are_you_sure',
     cta: 'Try the memory lab',
   },
   {
@@ -29,7 +31,8 @@ const items = [
     title: 'Who Did the Thinking?',
     description:
       'Change one input and see what happens to an AI model’s assessment of human contribution to writing.',
-    href: 'https://www.joshpenzell.com/lab/who-did-the-thinking?utm_source=imaginationapplied.ai&utm_medium=referral&utm_campaign=shared_lab&utm_content=who_did_the_thinking',
+    href: 'https://www.joshpenzell.com/lab/who-did-the-thinking',
+    placement: 'who_did_the_thinking',
     cta: 'Run the experiment',
   },
   {
@@ -37,7 +40,8 @@ const items = [
     title: 'Everyday Technology Impact Calculator',
     description:
       'Compare AI, streaming, water, carbon, transport, and familiar daily activities. Change the assumptions and inspect the evidence boundary.',
-    href: 'https://www.joshpenzell.com/tools/ai-vs-streaming?utm_source=imaginationapplied.ai&utm_medium=referral&utm_campaign=shared_lab&utm_content=ai_vs_streaming',
+    href: 'https://www.joshpenzell.com/tools/ai-vs-streaming',
+    placement: 'ai_vs_streaming',
     cta: 'Run the calculator',
   },
   {
@@ -45,7 +49,8 @@ const items = [
     title: 'Read the Market',
     description:
       'Type any U.S. address and see who rents and works around it, from free government data: renter incomes, voucher limits, new supply, local jobs and the people who commute in. Then test pricing and practice a leasing conversation with an AI prospect.',
-    href: 'https://www.joshpenzell.com/lab/market?utm_source=imaginationapplied.ai&utm_medium=referral&utm_campaign=shared_lab&utm_content=market_lab',
+    href: 'https://www.joshpenzell.com/lab/market',
+    placement: 'market_lab',
     cta: 'Read a market',
   },
   {
@@ -53,7 +58,8 @@ const items = [
     title: 'Director Type',
     description:
       'Notice how you tend to direct AI and people—Visionary, Collaborator, Improviser, or Technician—and get a practical next rehearsal.',
-    href: 'https://www.joshpenzell.com/director-quiz?utm_source=imaginationapplied.ai&utm_medium=referral&utm_campaign=shared_lab&utm_content=director_type',
+    href: 'https://www.joshpenzell.com/director-quiz',
+    placement: 'director_type',
     cta: 'Find your Director Type',
   },
   {
@@ -61,7 +67,8 @@ const items = [
     title: 'CreativeQ Rehearsal Lab',
     description:
       'Experiment with team composition, novelty, convention, and interaction rules without pretending an emerging instrument is settled science.',
-    href: 'https://www.joshpenzell.com/creativeq?utm_source=imaginationapplied.ai&utm_medium=referral&utm_campaign=shared_lab&utm_content=creativeq',
+    href: 'https://www.joshpenzell.com/creativeq',
+    placement: 'creativeq',
     cta: 'Run the rehearsal',
   },
   {
@@ -69,7 +76,8 @@ const items = [
     title: 'JoshP.GPT',
     description:
       'Explore Josh’s published work on Artistic Intelligence, TheaterThink, Human Caffeine, creativity, leadership, and AI in conversation.',
-    href: 'https://www.joshpenzell.com/joshp-gpt?utm_source=imaginationapplied.ai&utm_medium=referral&utm_campaign=shared_lab&utm_content=joshp_gpt',
+    href: 'https://www.joshpenzell.com/joshp-gpt',
+    placement: 'joshp_gpt',
     cta: 'Ask the guide',
   },
 ];
@@ -115,9 +123,9 @@ const jsonLd = {
         items.map((item) => (
           <li class="card card-link lab-card">
             <p class="eyebrow">{item.eyebrow}</p>
-            <h3><a href={item.href}>{item.title}</a></h3>
+            <h3><a href={item.href} data-ia-lab={item.placement}>{item.title}</a></h3>
             <p>{item.description}</p>
-            <p class="lab-cta"><a href={item.href}>{item.cta} →</a></p>
+            <p class="lab-cta"><a href={item.href} data-ia-lab={item.placement}>{item.cta} →</a></p>
           </li>
         ))
       }

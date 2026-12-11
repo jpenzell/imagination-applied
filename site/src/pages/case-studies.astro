@@ -1,16 +1,160 @@
 ---
 import Base from '../layouts/Base.astro';
+import HandoffExample from '../components/HandoffExample.astro';
 ---
-<Base title="Recent work" description="Case studies from Imagination Applied: an AI-built interactive course for Special Olympics, an AI adoption sprint and live AI workshops for leadership teams." path="/case-studies/">
-<section class="wrap page-head"><p class="eyebrow">Recent work</p><h1>What we've built, and who it was for</h1><p class="lede">A few projects from the past year. Some clients we can name. Others we can't, so we describe the work instead.</p></section>
-<section class="wrap page-body">
-<div class="section-rule" id="inclusion-academy"><h2>Special Olympics Inclusion Academy: an AI-built interactive course</h2><p>Special Olympics already had a self-paced course on inclusion in schools. They wanted educators to practice it, not just page through it. So we designed the Interactive Experience and built it entirely with AI: the interactions, the code, first-draft translations and the testing. Their experts owned the content and approved every language.</p><p>It's live in six languages, and it records what learners actually decide and write, not just whether they finished. Plenty of people talk about AI-built learning. This one is live.</p><div class="actions"><a class="btn" href="https://www.specialolympics.org/InclusionAcademy" rel="noopener">See the Academy</a><a class="btn btn-secondary" href="/contact/?topic=learning-design&amp;context=inclusion-academy">Discuss an interactive course</a></div></div>
-<div class="section-rule" id="adoption-sprint"><h2>An AI adoption sprint for a national code consulting firm</h2><p>Our client is a national fire, life safety and accessibility code consulting firm. No developers, no data team. Just code experts with real problems: proposals that varied from person to person, scattered workflows, and knowledge living in a few people's heads.</p><p>Their Director of Training &amp; Development stepped up to lead AI, and we partnered with her on a sprint. We ran activation workshops and AI jams, coached internal champions, and prototyped tools against their actual work. We closed it out with a leadership readout, a recommendations report and an interactive ROI calculator.</p><p><a href="/contact/?topic=consulting&amp;context=adoption-sprint">Discuss an adoption sprint</a></p></div>
-<div class="section-rule" id="full-day-lab"><h2>A full-day AI lab for a talent assessment company</h2><p>A talent assessment company brought us on-site to run a full day of AI for their team. Before the day, we met one-on-one with several people on the team to find where AI could actually help their work.</p><p>The morning was about mindset: why AI feels different, and why it works better when you treat it like someone you coach. Then hands-on time with their own workflows. In the afternoon, the group built an AI-first answer to a real problem from their business, broke out to apply it to their own work, and left with assigned next steps instead of a pile of ideas.</p><p><a href="/contact/?topic=speaking&amp;context=full-day-lab">Plan a full-day lab</a></p></div>
-<div class="section-rule" id="half-day-workshop"><h2>A half-day AI workshop for a healthcare HR leadership team</h2><p>An HR leadership team at a national healthcare company stretched the second day of their offsite to make room for this. Half a day, two parts. First, how AI actually works, so nobody was guessing. Then hands-on time in Copilot, the tool they already had, working on their own problems instead of made-up ones. It felt more like a rehearsal than a lecture.</p><p>Afterward, we built the team a private site with the session transcript loaded into an AI assistant, so they could keep asking questions once we left. We met again a couple of weeks later to see what stuck.</p><p><a href="/contact/?topic=speaking&amp;context=half-day-workshop">Discuss a half-day workshop</a></p></div>
-<div class="section-rule" id="labs"><h2>Two labs we bring into sessions</h2><ul class="cards">
-<li class="card"><h3><a href="https://www.joshpenzell.com/lab/attention?utm_source=imaginationapplied.ai&amp;utm_medium=referral&amp;utm_campaign=shared_lab&amp;utm_content=case_attention" rel="noopener">What Your Eyes Tell You</a></h3><p>Predict where your attention will go, then see a heatmap of where it went. Choose a camera-free version or opt in to camera processing on your device.</p></li>
-<li class="card"><h3><a href="https://www.joshpenzell.com/lab/are-you-sure?utm_source=imaginationapplied.ai&amp;utm_medium=referral&amp;utm_campaign=shared_lab&amp;utm_content=case_memory" rel="noopener">Are You Sure?</a></h3><p>A room studies a word list, writes down what they remember and rates how sure they are. Then the reveal. We use it to open sessions on checking AI work.</p></li>
-</ul></div>
-<div class="section-rule"><h2>Have something like this in mind?</h2><p>Tell us what you're working on.</p><a class="btn" href="/contact/">Get in touch</a></div>
-</section></Base>
+<Base
+  title="Client work"
+  description="See how Imagination Applied helped build the Special Olympics Inclusion Academy’s Interactive Experience, tested AI in a code consulting firm and ran working sessions with leadership teams."
+  path="/case-studies/"
+>
+  <section class="wrap page-head">
+    <p class="eyebrow">Client work</p>
+    <h1>What teams built with us</h1>
+    <p class="lede">An interactive course for educators. A proposal workflow that varied by reviewer.
+      An HR team with Copilot and half a day together. Here’s what each team brought,
+      what we worked on and what they took forward.</p>
+    <nav aria-label="Projects on this page" class="case-nav">
+      <ul>
+        <li><a href="#inclusion-academy">Inclusion Academy</a></li>
+        <li><a href="#adoption-sprint">Code consulting sprint</a></li>
+        <li><a href="#full-day-lab">Talent assessment lab</a></li>
+        <li><a href="#half-day-workshop">Healthcare HR workshop</a></li>
+      </ul>
+    </nav>
+  </section>
+
+  <div class="wrap page-body">
+    <section class="section-rule case" id="inclusion-academy">
+      <header>
+        <p class="eyebrow">Interactive learning design</p>
+        <h2>Practicing inclusion in the Special Olympics Unified Champion Schools Inclusion Academy</h2>
+      </header>
+      <div>
+        <h3>From reading to making a decision</h3>
+        <p>Special Olympics already had a self-paced course about inclusion in schools.
+          Educators needed a way to try a decision and explain their thinking. The
+          Interactive Experience gives them that choice alongside the original course.</p>
+        <h3>Who built and reviewed it</h3>
+        <p>Imagination Applied designed the interactions and directed the AI-assisted
+          work on code, first-draft translations and testing. Special Olympics’ experts
+          owned the content and approved the language. Reviewers and pilot learners
+          helped test how the experience worked in practice.</p>
+        <h3>What educators can do</h3>
+        <p>Educators can make choices and write reflections in Arabic, Chinese, English,
+          French, Russian or Spanish. The experience records their responses so that
+          the work they did goes beyond a course-completion check.</p>
+        <div class="actions">
+          <a class="btn" href="/contact/?topic=learning-design&amp;context=inclusion-academy">Discuss an interactive course</a>
+          <a href="/learning-design/">Explore learning design</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-rule case" id="adoption-sprint">
+      <header>
+        <p class="eyebrow">AI adoption sprint</p>
+        <h2>Making proposal work more consistent in code consulting</h2>
+      </header>
+      <div>
+        <h3>A problem the training director could name</h3>
+        <p>At a national fire, life safety and accessibility code consulting firm,
+          proposals varied from person to person. Workflows were scattered and some
+          of the knowledge needed to write a proposal lived with just a few experts.
+          The training director took responsibility for the AI initiative.</p>
+        <h3>Testing it with the people doing the work</h3>
+        <p>We partnered with the director on workshops, coached internal champions and
+          built prototypes using the firm’s own work. The team could examine where a
+          proposed tool fitted the way its experts made decisions.</p>
+        <h3>What leadership received</h3>
+        <p>The sprint closed with a leadership readout, written recommendations and
+          a calculator for exploring potential return on investment. Leadership had
+          proposals to evaluate and a way to examine the assumptions behind them.</p>
+        <p><a href="/contact/?topic=consulting&amp;context=adoption-sprint">Discuss an adoption sprint →</a></p>
+      </div>
+    </section>
+
+    <section class="section-rule case" id="full-day-lab">
+      <header>
+        <p class="eyebrow">Full-day team lab</p>
+        <h2>A talent assessment team brings its workflows into the room</h2>
+      </header>
+      <div>
+        <h3>Before the session</h3>
+        <p>We met individually with members of a talent assessment company to find
+          tasks where AI might help. Their examples shaped the day we spent together
+          on-site.</p>
+        <h3>One problem together, then individual attempts</h3>
+        <p>In the morning the team practiced giving AI direction and feedback on its
+          work. In the afternoon the group built an approach to a business problem
+          using AI, then split up to apply what they had learned to their own tasks.</p>
+        <h3>What the team took forward</h3>
+        <p>People left with a shared example and assigned next steps for their own
+          work. The preparation conversations connected the group exercise to the
+          work waiting for them after the session.</p>
+        <p><a href="/contact/?topic=speaking&amp;context=full-day-lab">Plan a full-day lab →</a></p>
+      </div>
+    </section>
+
+    <section class="section-rule case" id="half-day-workshop">
+      <header>
+        <p class="eyebrow">Half-day leadership workshop</p>
+        <h2>A healthcare HR team puts Copilot to work at its offsite</h2>
+      </header>
+      <div>
+        <h3>Start with the tool the team already has</h3>
+        <p>The HR leadership team at a national healthcare company set aside half
+          a day during its offsite. We spent the first part on how AI works, then
+          the leaders brought problems from their own roles into Copilot.</p>
+        <h3>What happened after the workshop</h3>
+        <p>We built a private follow-up site with an assistant grounded in the
+          session transcript. Team members could revisit a question after returning
+          to work. We met again a couple of weeks later to hear what they had tried.</p>
+        <p><a href="/contact/?topic=speaking&amp;context=half-day-workshop">Discuss a half-day workshop →</a></p>
+      </div>
+    </section>
+
+    <section class="section-rule case" id="work-sample">
+      <header>
+        <p class="eyebrow">Inside the method</p>
+        <h2>How a team can test a first draft</h2>
+        <p>We wrote this fictional dispatch exercise for anyone to try. Read the first
+          handoff as the evening lead. What information would you need before you
+          could release the dock?</p>
+      </header>
+      <HandoffExample />
+    </section>
+
+    <section class="section-rule" id="labs">
+      <h2>Try a public Lab exercise</h2>
+      <ul class="cards">
+        <li class="card">
+          <h3><a href="https://www.joshpenzell.com/lab/attention" data-ia-lab="case_attention">What Your Eyes Tell You</a></h3>
+          <p>Predict where your attention will go, then see a heatmap of where it went.
+            Choose a camera-free version or opt in to camera processing on your device.</p>
+        </li>
+        <li class="card">
+          <h3><a href="https://www.joshpenzell.com/lab/are-you-sure" data-ia-lab="case_memory">Are You Sure?</a></h3>
+          <p>Study a word list, write down what you remember and rate how sure you are.
+            Then check your answer against the list.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="section-rule">
+      <h2>Have a project in mind?</h2>
+      <p>Tell us who is involved, what you are trying to change and where you need a partner.</p>
+      <a class="btn" href="/contact/">Discuss your project</a>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .case-nav ul { display: flex; flex-wrap: wrap; gap: 0.4rem 1.3rem; list-style: none; max-width: none; padding: 0; }
+  .case { display: grid; gap: 1.2rem; }
+  .case h2, .case h3:first-child { margin-top: 0; }
+  .case h3 { margin-top: 1.5rem; }
+  .case p { margin-top: 0.55rem; }
+  @media (min-width: 52rem) {
+    .case { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: clamp(2.5rem, 6vw, 5rem); align-items: start; }
+  }
+</style>
