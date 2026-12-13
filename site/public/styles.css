@@ -256,6 +256,17 @@ a:hover {
   font: 600 0.875rem var(--sans);
   cursor: pointer;
 }
+.header-controls { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem; }
+.header-controls:not(:has(button:not([hidden]))) { display: none; }
+.chat-launch {
+  min-height: 44px; padding: .4rem .75rem; border: 1px solid var(--teal-text);
+  border-radius: 2px; font: 600 .875rem var(--sans); color: var(--teal-text);
+  background: var(--panel); cursor: pointer;
+}
+.chat-launch-context {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
 .nav-toggle::after {
   content: '';
   display: inline-block;
@@ -296,6 +307,9 @@ a:hover {
   .wordmark { gap: 0.4rem; }
   .wordmark img { width: 32px; height: auto; }
   .nav-toggle { padding-inline: 0.5rem; }
+  .chat-launch { padding-inline: .5rem; }
+  .header-inner .wordmark { min-width: 0; }
+  .header-inner .wordmark img { flex-shrink: 0; }
 }
 
 /* ---------- type ---------- */

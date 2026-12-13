@@ -16,9 +16,9 @@ test('external campaign survives a company → Josh → company handoff, an inte
   assert.deepEqual(inquiryJourney('/lab/', '', 'https://joshpenzell.com/', null).firstTouch, undefined);
 });
 
-test('five scheduler placements and speaking handoffs send bounded website labels only when permitted', () => {
+test('six scheduler placements and speaking handoffs send bounded website labels only when permitted', () => {
   const scheduler = 'https://meetings-na2.hubspot.com/josh-penzell/consultation';
-  const byPlacement = { home_primary:'general', focused_hero:'rehearsal_room', focused_closing:'rehearsal_room', advisory_hero:'executive_advisory', advisory_closing:'executive_advisory' };
+  const byPlacement = { home_primary:'general', company_chat:'general', focused_hero:'rehearsal_room', focused_closing:'rehearsal_room', advisory_hero:'executive_advisory', advisory_closing:'executive_advisory' };
   assert.deepEqual(bookingPlacements, byPlacement);
   for (const [placement,campaign] of Object.entries(byPlacement)) {
     const active = companyLink(scheduler, placement, '', '', true);

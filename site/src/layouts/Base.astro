@@ -1,5 +1,6 @@
 ---
 import UsagePreference from "../components/UsagePreference.astro";
+import CompanyChat from "../components/CompanyChat.astro";
 // The single source of every page's head. This is the file that makes the
 // non-negotiable true: title, description, canonical, Open Graph and Twitter
 // tags are rendered into the raw HTML at build time. Astro ships no JavaScript
@@ -166,7 +167,12 @@ const fullTitle = path === '/' ? title : `${title} | ${SITE.name}`;
             <span class="wordmark-tag">{SITE.tagline}</span>
           </span>
         </a>
-        <button class="nav-toggle" type="button" hidden aria-expanded="false" aria-controls="primary-navigation">Menu</button>
+        <div class="header-controls">
+          <button class="chat-launch" type="button" data-company-chat-open hidden aria-haspopup="dialog" aria-controls="company-chat">
+            Chat<span class="chat-launch-context"> with Imagination Applied</span>
+          </button>
+          <button class="nav-toggle" type="button" hidden aria-expanded="false" aria-controls="primary-navigation">Menu</button>
+        </div>
         <nav id="primary-navigation" aria-label="Primary">
           <ul>
             {
@@ -247,6 +253,7 @@ const fullTitle = path === '/' ? title : `${title} | ${SITE.name}`;
         </div>
       </div>
     </footer>
+    <CompanyChat />
     <script>
       const toggle = document.querySelector<HTMLButtonElement>('.nav-toggle')!;
       const navigation = document.querySelector<HTMLElement>('#primary-navigation')!;
@@ -280,6 +287,7 @@ const fullTitle = path === '/' ? title : `${title} | ${SITE.name}`;
     <script>
       import { companyLink, inquiryJourney } from '../lib/inquiry-attribution';
       import { allowsFormCounts } from '../lib/inquiry-counts';
+      import { optedIn } from '../lib/usage-counts';
 
       const key = 'ia-inquiry-attribution';
       const permitted = () => allowsFormCounts(navigator, () => localStorage.getItem('cookieConsent'));
@@ -311,8 +319,10 @@ const fullTitle = path === '/' ? title : `${title} | ${SITE.name}`;
           if (field) field.value = value;
         }
         for (const link of links) {
-          link.href = companyLink(link.href, link.dataset.iaBooking || '', link.dataset.iaSpeaking || '', link.dataset.iaLab || '', allowed);
-          link.referrerPolicy = allowed ? 'strict-origin-when-cross-origin' : 'no-referrer';
+          const chat = link.dataset.iaBooking === 'company_chat';
+          const allowLabels = chat ? optedIn(navigator, () => localStorage.getItem('cookieConsent')) : allowed;
+          link.href = companyLink(link.href, link.dataset.iaBooking || '', link.dataset.iaSpeaking || '', link.dataset.iaLab || '', allowLabels);
+          link.referrerPolicy = !chat && allowed ? 'strict-origin-when-cross-origin' : 'no-referrer';
         }
       };
       updateJourney();

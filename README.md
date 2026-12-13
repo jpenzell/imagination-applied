@@ -85,6 +85,12 @@ Site copy follows the Imagination Applied Brand Guide (v2.2, December 6, 2026), 
 authoritative over older website copy. Language in the publication follows that
 package's own `RELEASE_NOTES.md`, including its binding "Language to avoid" list.
 
+## Company chat
+
+The header opens an automated guide to published company work, research and services. The same-origin `/api/chat` Pages Function matches the question and up to six prior turns against reviewed answers. Keep them in sync with the public pages in `site/functions/_lib/company-chat.ts`. The browser stores the conversation in memory until the visitor clears it or leaves the page. The handler does not log or store transcripts or call a third-party model. Contact and scheduling are separate actions and pass no chat text.
+
+With usage permission, the existing daily totals include one open, first answer and first link click per chat. A consultation link from chat uses the company’s general offer and the `company_chat` placement only after opt-in. The footer preference, GPC and DNT controls remain in effect. A click does not establish a lead or a booked meeting. The shared receiver reports bookings only after a provider record arrives.
+
 ## Licence
 
 Analysis code and publication assets: MIT, per

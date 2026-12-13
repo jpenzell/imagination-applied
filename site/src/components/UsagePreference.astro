@@ -1,22 +1,22 @@
 <details class="usage-preference" hidden>
   <summary>Usage preferences</summary>
-  <p>Optional counts show which pages people visit and which offers they open. We keep daily totals by page and source category. No contact details or visitor IDs are included.</p>
+  <p>Optional daily totals show page views and booking clicks. For chat, we count opens, first answers and clicks on suggested links once each per chat. First form edits and deliveries are included when form counting is also on. Totals use only the page and source category. They exclude chat text, contact details and visitor IDs.</p>
   <label><input type="checkbox" id="ia-usage-preference" /> Allow usage counts on this site</label>
   <p id="ia-usage-status" aria-live="polite"></p>
 </details>
 <script>
-  import { analyticsSignalBlocked, knownPage, optedIn, usageBucket } from '../lib/usage-counts';
+  import { analyticsSignalBlocked, isChatUsageEvent, knownPage, optedIn, usageBucket, type ChatUsageEvent } from '../lib/usage-counts';
   const control = document.querySelector<HTMLInputElement>('#ia-usage-preference')!;
   const status = document.querySelector<HTMLElement>('#ia-usage-status')!;
   const read = () => localStorage.getItem('cookieConsent');
   let countedView = false;
-  function count(event: 'page_view' | 'booking_click') {
+  function count(event: 'page_view' | 'booking_click' | ChatUsageEvent) {
     if (!knownPage(location.pathname) || !optedIn(navigator, read)) return;
     if (event === 'page_view' && countedView) return;
     if (event === 'page_view') countedView = true;
     void fetch('/api/site-count', {
       method: 'POST', mode: 'same-origin', credentials: 'omit', referrerPolicy: 'origin',
-      headers: {'Content-Type': 'application/json'}, keepalive: true,
+      headers: {'Content-Type': 'application/json', 'X-IA-Daily': '1'}, keepalive: true,
       body: JSON.stringify({event, page: location.pathname, source: usageBucket(location.search, document.referrer)}),
     }).catch(() => {});
   }
@@ -46,6 +46,9 @@
     document.dispatchEvent(new Event('ia-usage-preference-change'));
   });
   count('page_view');
+  document.addEventListener('ia-chat-usage', event => {
+    if (event instanceof CustomEvent && isChatUsageEvent(event.detail)) count(event.detail);
+  });
   document.addEventListener('click', event => {
     const anchor = event.target instanceof Element && event.target.closest<HTMLAnchorElement>('a[href]');
     if (event.isTrusted && anchor && anchor.hostname === 'meetings-na2.hubspot.com' && anchor.pathname === '/josh-penzell/consultation') count('booking_click');

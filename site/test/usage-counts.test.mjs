@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { onRequest } from '../functions/api/site-count.ts';
-import { knownPage, optedIn, usageBucket } from '../src/lib/usage-counts.ts';
+import { isChatUsageEvent, knownPage, optedIn, usageBucket } from '../src/lib/usage-counts.ts';
 
 const origin = 'https://imaginationapplied.ai';
 const env = { PARTNER_SECRET: 'local-fixture-only', LEADS_ENDPOINT: 'https://fixture.invalid/api/partner/leads' };
@@ -69,6 +69,30 @@ test('the page counter forwards only permitted event categories to the partner r
   assert.equal(upstream.mock.callCount(),before);
   upstream.mock.mockImplementation(async () => new Response(null,{status:500}));
   assert.equal((await onRequest({request:request(),env})).status,503);
+});
+
+test('chat counts require the daily opt-in marker and send only a category, public page and source', async t => {
+  const upstream = t.mock.method(globalThis, 'fetch', async () => new Response(null, {status:204}));
+  for (const name of ['chat_open','chat_message','chat_handoff']) {
+    assert.equal(isChatUsageEvent(name), true);
+    const body = {...event, event:name};
+    const before = upstream.mock.callCount();
+    for (const gate of [{}, {'X-IA-Daily':'0'}, {'X-IA-Daily':'1', DNT:'1'}, {'X-IA-Daily':'1', 'Sec-GPC':'1'}]) {
+      assert.equal((await onRequest({request:request(body,{headers:gate}),env})).status,204);
+    }
+    assert.equal(upstream.mock.callCount(),before);
+    const enabled = {headers:{'X-IA-Daily':'1'}};
+    for (const invalid of [{...body, transcript:'fixture text'}, {...body, source:'not-a-source'}, {...body, page:'/private/'}]) {
+      assert.equal((await onRequest({request:request(invalid,enabled),env})).status,400);
+    }
+    assert.equal(upstream.mock.callCount(),before);
+    assert.equal((await onRequest({request:request(body,enabled),env})).status,204);
+    assert.equal(upstream.mock.callCount(),before+1);
+    assert.deepEqual(JSON.parse(upstream.mock.calls.at(-1).arguments[1].body),body);
+  }
+  for (const invalid of ['page_view','chat_text',{event:'chat_open',text:'fixture'},null]) {
+    assert.equal(isChatUsageEvent(invalid),false);
+  }
 });
 
 test('confirmed form events join the daily report only with a separate explicit choice', async t => {
