@@ -57,10 +57,8 @@ test('a single opted-in request forwards only cleaned text and the latest six pu
   const [url, init] = network.mock.calls[0].arguments;
   assert.equal(url,publicEndpoint);
   assert.equal(init.method,'POST');
-  assert.equal(init.redirect,'error');
-  assert.equal(init.credentials,'omit');
-  assert.equal(init.referrerPolicy,'no-referrer');
-  assert.equal(init.cache,'no-store');
+  assert.equal(init.redirect,'manual');
+  assert.deepEqual(Object.keys(init).sort(), ['body','headers','method','redirect','signal']);
   assert.ok(init.signal instanceof AbortSignal);
   assert.deepEqual(Object.fromEntries(new Headers(init.headers)), {'content-type':'application/json','x-partner-secret':credential});
   const forwarded = JSON.parse(init.body);
