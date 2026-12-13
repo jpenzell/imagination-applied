@@ -76,7 +76,7 @@ export function inquiryAttribution(pathname: string, search: string, referrer: s
 }
 
 export const bookingPlacements: Readonly<Record<string, string>> = {
-  home_primary: 'general',
+  home_primary: 'general', company_chat: 'general',
   focused_hero: 'rehearsal_room', focused_closing: 'rehearsal_room',
   advisory_hero: 'executive_advisory', advisory_closing: 'executive_advisory',
 };

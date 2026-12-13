@@ -1,0 +1,87 @@
+---
+import { maxQuestionLength } from '../lib/company-chat';
+import { SITE } from '../consts';
+---
+<dialog id="company-chat" aria-labelledby="company-chat-title" aria-describedby="company-chat-description">
+  <div class="chat-panel">
+    <header class="chat-heading">
+      <div>
+        <p class="eyebrow">Automated site guide</p>
+        <h2 id="company-chat-title" tabindex="-1">Ask Imagination Applied</h2>
+      </div>
+      <button class="quiet-button" type="button" data-chat-close>Close</button>
+    </header>
+    <div class="chat-body">
+      <p id="company-chat-description">Ask about our work, services or research. Your questions and recent replies go to this site to generate an answer. Leave out personal and confidential details.</p>
+      <div class="starters" aria-label="Suggested questions" role="group">
+        <button type="button">Which engagement fits my team?</button>
+        <button type="button">Show me a project example.</button>
+        <button type="button">What does the research say?</button>
+      </div>
+      <div class="conversation" role="log" aria-label="Conversation" aria-relevant="additions"></div>
+    </div>
+    <div class="chat-composer">
+      <form method="dialog" autocomplete="off">
+        <label for="company-chat-question">Your question</label>
+        <textarea id="company-chat-question" rows="2" maxlength={maxQuestionLength} required spellcheck="false" aria-describedby="chat-lifetime"></textarea>
+        <div class="composer-actions">
+          <button class="btn" type="submit" disabled>Send</button>
+          <button class="quiet-button" type="button" data-chat-clear disabled>Clear chat</button>
+        </div>
+      </form>
+      <p class="chat-status" role="status"></p>
+      <p class="chat-footnote" id="chat-lifetime">The conversation clears when you leave this page.</p>
+      <div class="chat-actions">
+        <a class="chat-contact" href="/contact/">Contact Josh</a>
+        <a href={SITE.consultation} data-ia-booking="company_chat" referrerpolicy="no-referrer">Book a consultation</a>
+      </div>
+    </div>
+  </div>
+</dialog>
+<script>
+  import { initCompanyChat } from '../lib/company-chat-dialog';
+  initCompanyChat();
+</script>
+<style>
+  dialog {
+    margin: auto; width: min(32rem, calc(100% - 1.5rem)); max-height: calc(100vh - 1.5rem);
+    max-height: calc(100dvh - 1.5rem); padding: 0; border: 1px solid var(--control-border);
+    border-top: 3px solid var(--teal-text); border-radius: 2px; color: var(--ink);
+    background: var(--paper); box-shadow: 0 .75rem 3rem #0d1b2e35; overflow: auto;
+  }
+  dialog::backdrop { background: rgb(9 19 31 / 55%); }
+  .chat-panel { display: flex; flex-direction: column; max-height: inherit; }
+  .chat-heading, .chat-body, .chat-composer { padding: 1rem 1.25rem; }
+  .chat-heading { display: flex; gap: .8rem; align-items: start; justify-content: space-between; border-bottom: 1px solid var(--rule); }
+  .chat-heading .eyebrow { margin-bottom: .25rem; }
+  .chat-heading h2 { font-size: clamp(1.45rem, 5vw, 2rem); margin: 0; }
+  .chat-body { overflow-y: auto; min-height: 5rem; overscroll-behavior: contain; }
+  #company-chat-description, .chat-footnote { font-size: .875rem; color: var(--ink-soft); margin: 0; }
+  .starters { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .85rem; }
+  .starters[hidden] { display: none; }
+  .starters button, .quiet-button {
+    font: 600 .875rem/1.4 var(--sans); color: var(--ink); background: var(--panel);
+    border: 1px solid var(--control-border); border-radius: 2px; padding: .5rem .7rem; min-height: 44px; cursor: pointer;
+  }
+  button:disabled { opacity: .6; cursor: default; }
+  .conversation :global(article) { margin-top: .9rem; border-inline-start: 2px solid var(--rule); padding-inline-start: .75rem; }
+  .conversation :global(article[data-role="assistant"]) { border-color: var(--teal-text); }
+  .conversation :global(p) { margin: .2rem 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .conversation :global(strong) { font-size: .8rem; color: var(--ink-soft); }
+  .conversation :global(ul) { margin: .25rem 0; padding-inline-start: 1.2rem; }
+  .conversation :global(a), .chat-contact { color: var(--link); overflow-wrap: anywhere; }
+  .chat-composer { border-top: 1px solid var(--rule); }
+  .chat-composer label { display: block; margin-bottom: .25rem; font-weight: 600; }
+  textarea { display: block; box-sizing: border-box; width: 100%; padding: .5rem .65rem; resize: vertical; min-height: 3rem; max-height: 7rem;
+    background: var(--panel); color: var(--ink); border: 1px solid var(--control-border); font: 1rem/1.4 var(--sans); }
+  .composer-actions { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; margin: .55rem 0; }
+  .composer-actions .btn { min-height: 44px; padding: .5rem 1.3rem; }
+  .chat-status { margin: .5rem 0; font-size: .9rem; font-weight: 600; }
+  .chat-status:empty { margin: 0; }
+  .chat-actions { display: flex; flex-wrap: wrap; gap: 0 .85rem; }
+  .chat-actions a { color: var(--link); display: inline-block; padding-block: .35rem; font-size: .9rem; }
+  @media (max-height: 34rem) {
+    .chat-panel { display: block; }
+    .chat-body { overflow: visible; }
+  }
+</style>

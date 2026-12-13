@@ -10,6 +10,13 @@ export function knownPage(value: string): boolean {
   return companyPages.some(page => page === value);
 }
 
+const chatUsageEvents = ['chat_open', 'chat_message', 'chat_handoff'] as const;
+export type ChatUsageEvent = typeof chatUsageEvents[number];
+
+export function isChatUsageEvent(value: unknown): value is ChatUsageEvent {
+  return chatUsageEvents.some(event => value === event);
+}
+
 export function usageBucket(search: string, referrer: string): string {
   const tag = new URLSearchParams(search).get('utm_source')?.toLowerCase();
   let host = '';

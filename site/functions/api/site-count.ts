@@ -1,4 +1,4 @@
-import { knownPage } from '../../src/lib/usage-counts.ts';
+import { isChatUsageEvent, knownPage } from '../../src/lib/usage-counts.ts';
 import { privateRequest, sameOriginRequest } from '../../src/lib/inquiry-counts.ts';
 import { forwardCount, type CountEnv } from '../_lib/site-count.ts';
 
@@ -20,7 +20,10 @@ export const onRequest: PagesFunction<CountEnv> = async ({request, env}) => {
   }
   let input;
   try { input = JSON.parse(text); } catch { return reply(400); }
-  if (!input || Object.keys(input).length !== 3 || !['page_view','booking_click'].includes(input.event) ||
+  if (!input || Object.keys(input).length !== 3 ||
       !knownPage(input.page) || !['unknown','linkedin','josh','press','internal','other'].includes(input.source)) return reply(400);
+  if (isChatUsageEvent(input.event)) {
+    if (request.headers.get('X-IA-Daily') !== '1') return reply(204);
+  } else if (!['page_view','booking_click'].includes(input.event)) return reply(400);
   return reply(await forwardCount(env, url.origin, input.event, input.page, input.source) ? 204 : 503);
 };
