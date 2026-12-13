@@ -10,7 +10,7 @@ test('chat sends only the current question and six bounded prior messages to the
     role: n % 2 ? 'assistant' : 'user',
     content: n === 7 ? 'A'.repeat(2400) : n === 6 ? 'Q'.repeat(1200) : 'Message ' + n,
   }));
-  assert.deepEqual(await requestCompanyReply(' Which workshop? ', history, signal), {answer:'Example answer',links:[]});
+  assert.deepEqual(await requestCompanyReply(' Which workshop? ', history, signal), {answer:'Example answer',links:[],mode:'guide'});
   const [endpoint, options] = send.mock.calls[0].arguments;
   assert.equal(endpoint,'/api/chat');
   assert.equal(options.method,'POST');
@@ -37,8 +37,27 @@ test('replies render as plain text and only offer exact approved routes, referen
     links:[...unsafe.map(href=>({href,label:'Unapproved'})),safe[0],safe[0],...safe.slice(1),{href:'/lab/',label:'Fourth'}],
   }));
   assert.deepEqual(await requestCompanyReply('Examples?',[],signal),{
-    answer:'Use the project example. <em>Returned literally.</em>',links:safe,
+    answer:'Use the project example. <em>Returned literally.</em>',links:safe,mode:'guide',
   });
+});
+
+test('public AI requires an explicit request flag and a recognized answer source', async t => {
+  const send = t.mock.method(globalThis, 'fetch', async () => Response.json({answer:'A public answer',mode:'public-ai'}));
+  const answer = await requestCompanyReply('Synthetic question', [], signal, true);
+  assert.equal(answer.mode, 'public-ai');
+  const [endpoint, options] = send.mock.calls[0].arguments;
+  assert.equal(endpoint, '/api/chat');
+  assert.deepEqual(JSON.parse(options.body), {message:'Synthetic question', history:[], usePublicAI:true});
+  assert.equal(options.credentials, 'omit');
+  assert.equal(options.referrerPolicy, 'no-referrer');
+  await assert.rejects(requestCompanyReply('Synthetic question', [], signal));
+  assert.equal('usePublicAI' in JSON.parse(send.mock.calls[1].arguments[1].body), false);
+  for (const mode of [undefined, 'unknown', false]) {
+    send.mock.mockImplementation(async () => Response.json({answer:'Unknown service', mode}));
+    await assert.rejects(requestCompanyReply('Synthetic question', [], signal, true));
+  }
+  send.mock.mockImplementation(async () => Response.json({answer:'Local fallback', mode:'guide'}));
+  assert.equal((await requestCompanyReply('Synthetic question', [], signal, true)).mode, 'guide');
 });
 
 test('missing answers, non-JSON page fallbacks, non-success and network errors leave the question retryable', async t => {

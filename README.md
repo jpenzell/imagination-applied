@@ -87,7 +87,11 @@ package's own `RELEASE_NOTES.md`, including its binding "Language to avoid" list
 
 ## Company chat
 
-The header opens an automated guide to published company work, research and services. The same-origin `/api/chat` Pages Function matches the question and up to six prior turns against reviewed answers. Keep them in sync with the public pages in `site/functions/_lib/company-chat.ts`. The browser stores the conversation in memory until the visitor clears it or leaves the page. The handler does not log or store transcripts or call a third-party model. Contact and scheduling are separate actions and pass no chat text.
+The header opens a company guide to published work, research and services. Its default answers come from `site/functions/_lib/company-chat.ts` through the same-origin `/api/chat` Pages Function. Keep those answers in sync with the public pages.
+
+Visitors can select **Use public JoshP.GPT (AI)** inside the dialog. The choice starts unchecked. With permission, the Pages Function can send the new question and up to six recent messages from that public AI conversation to Josh’s public service and its AI provider. The browser renders the source of each answer and labels a local fallback. Local fallback exchanges stay out of subsequent AI requests. The public route has no access to Josh’s private assistant and does not identify visitors against the CRM.
+
+The browser keeps chat text and the AI choice only in page memory. Switching modes clears the visible transcript, the unsent draft and the history offered to the next request. Clearing, leaving the page, or closing a public AI conversation also turns the choice off. The contact and scheduling links carry no chat text.
 
 With usage permission, the existing daily totals include one open, first answer and first link click per chat. A consultation link from chat uses the company’s general offer and the `company_chat` placement only after opt-in. The footer preference, GPC and DNT controls remain in effect. A click does not establish a lead or a booked meeting. The shared receiver reports bookings only after a provider record arrives.
 

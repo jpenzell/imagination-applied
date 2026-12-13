@@ -16,10 +16,13 @@ export function initCompanyChat() {
   const input = form.querySelector('textarea')!;
   const send = form.querySelector<HTMLButtonElement>('[type="submit"]')!;
   const clear = form.querySelector<HTMLButtonElement>('[data-chat-clear]')!;
+  const publicAI = dialog.querySelector<HTMLInputElement>('#company-chat-public-ai')!;
   const status = dialog.querySelector<HTMLElement>('[role="status"]')!;
   const counted = new Set<UsageEvent>();
   let history: ChatMessage[] = [];
   let pending: AbortController | null = null;
+  let usePublicAI = false;
+  publicAI.checked = false;
 
   function record(event: UsageEvent) {
     if (counted.has(event) || !optedIn(navigator, () => localStorage.getItem('cookieConsent'))) return;
@@ -33,11 +36,11 @@ export function initCompanyChat() {
     clear.disabled = !pending && !log.childElementCount && !input.value;
   }
 
-  function addTurn(turn: ChatMessage, links: ChatLink[] = []) {
+  function addTurn(turn: ChatMessage, speakerLabel: string, links: ChatLink[] = []) {
     const article = document.createElement('article');
     article.dataset.role = turn.role;
     const speaker = document.createElement('strong');
-    speaker.textContent = turn.role === 'user' ? 'You' : 'Company guide';
+    speaker.textContent = speakerLabel;
     const paragraph = document.createElement('p');
     paragraph.textContent = turn.content;
     article.append(speaker, paragraph);
@@ -64,11 +67,10 @@ export function initCompanyChat() {
     return article;
   }
 
-  function reset() {
+  function clearTranscript() {
     pending?.abort();
     pending = null;
     history = [];
-    counted.clear();
     log.replaceChildren();
     input.value = '';
     status.textContent = '';
@@ -76,16 +78,37 @@ export function initCompanyChat() {
     syncControls();
   }
 
+  function reset() {
+    clearTranscript();
+    counted.clear();
+    publicAI.checked = false;
+    usePublicAI = false;
+  }
+
+  publicAI.addEventListener('change', () => {
+    clearTranscript();
+    usePublicAI = publicAI.checked;
+    status.textContent = usePublicAI
+      ? 'Public JoshP.GPT selected. Start a new question.'
+      : 'Company guide selected. Start a new question.';
+  });
+
   launcher.addEventListener('click', () => {
+    // Browsers may deliver the previous dialog's close event after it is reopened.
+    if (usePublicAI) reset();
     dialog.showModal();
     title.focus({preventScroll: true});
     record('chat_open');
   });
   dialog.querySelector('[data-chat-close]')!.addEventListener('click', () => dialog.close());
-  dialog.addEventListener('close', () => launcher.focus({preventScroll: true}));
+  dialog.addEventListener('close', () => {
+    if (dialog.open) return;
+    if (usePublicAI) reset();
+    launcher.focus({preventScroll: true});
+  });
   clear.addEventListener('click', () => {
     reset();
-    status.textContent = 'Conversation cleared.';
+    status.textContent = 'Conversation cleared. Company guide selected.';
     input.focus();
   });
   window.addEventListener('pagehide', () => {
@@ -114,21 +137,25 @@ export function initCompanyChat() {
     const message = input.value.trim();
     if (pending || !message || message.length > maxQuestionLength) return;
     const request = new AbortController();
+    const askedPublicAI = usePublicAI;
     pending = request;
     const user: ChatMessage = { role: 'user', content: message };
     starters.hidden = true;
-    const question = addTurn(user);
+    const question = addTurn(user, 'You');
     input.value = '';
     input.focus({preventScroll: true});
-    status.textContent = 'Finding an answer…';
+    status.textContent = askedPublicAI ? 'Asking public JoshP.GPT…' : 'Finding an answer…';
     syncControls();
-    const timeout = window.setTimeout(() => request.abort(), 15000);
+    const timeout = window.setTimeout(() => request.abort(), askedPublicAI ? 23000 : 15000);
     try {
-      const reply = await requestCompanyReply(message, history, request.signal);
+      const reply = await requestCompanyReply(message, history, request.signal, askedPublicAI);
       if (pending !== request) return;
       const assistant: ChatMessage = { role: 'assistant', content: reply.answer };
-      addTurn(assistant, reply.links);
-      history = [...history, user, assistant].slice(-6);
+      const localFallback = askedPublicAI && reply.mode === 'guide';
+      const speaker = reply.mode === 'public-ai' ? 'Public JoshP.GPT (AI)' : localFallback ? 'Company guide (fallback)' : 'Company guide';
+      addTurn(assistant, speaker, reply.links);
+      // A locally handled question may contain material that the public service should never receive.
+      history = localFallback ? [] : [...history, user, assistant].slice(-6);
       status.textContent = '';
       record('chat_message');
     } catch {
@@ -136,7 +163,9 @@ export function initCompanyChat() {
       question.remove();
       input.value = message;
       starters.hidden = !!log.childElementCount;
-      status.textContent = 'The guide could not answer. Try again or use the contact link below.';
+      status.textContent = askedPublicAI
+        ? 'JoshP.GPT could not answer. Try again, switch to the company guide, or contact Josh below.'
+        : 'The guide could not answer. Try again or use the contact link below.';
     } finally {
       window.clearTimeout(timeout);
       if (pending === request) {

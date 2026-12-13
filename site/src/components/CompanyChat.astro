@@ -12,7 +12,11 @@ import { SITE } from '../consts';
       <button class="quiet-button" type="button" data-chat-close>Close</button>
     </header>
     <div class="chat-body">
-      <p id="company-chat-description">Ask about our work, services or research. Your questions and recent replies go to this site to generate an answer. Leave out personal and confidential details.</p>
+      <p id="company-chat-description">The company guide answers questions about our work, services and research here. Leave out personal or confidential details.</p>
+      <div class="chat-mode">
+        <label><input type="checkbox" id="company-chat-public-ai" autocomplete="off" aria-describedby="chat-ai-disclosure" /> Use public JoshP.GPT (AI)</label>
+        <p id="chat-ai-disclosure">With this on, new questions and recent replies go to Josh’s public service and its AI provider. Switching clears the chat. Neither service accesses Josh’s private assistant or looks you up in the CRM.</p>
+      </div>
       <div class="starters" aria-label="Suggested questions" role="group">
         <button type="button">Which engagement fits my team?</button>
         <button type="button">Show me a project example.</button>
@@ -57,6 +61,10 @@ import { SITE } from '../consts';
   .chat-heading h2 { font-size: clamp(1.45rem, 5vw, 2rem); margin: 0; }
   .chat-body { overflow-y: auto; min-height: 5rem; overscroll-behavior: contain; }
   #company-chat-description, .chat-footnote { font-size: .875rem; color: var(--ink-soft); margin: 0; }
+  .chat-mode { margin-top: .65rem; padding-inline-start: .75rem; border-inline-start: 2px solid var(--teal-text); }
+  .chat-mode label { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; font-size: .9rem; font-weight: 600; cursor: pointer; }
+  .chat-mode input { width: 1.05rem; height: 1.05rem; margin: 0; flex: none; accent-color: var(--teal-text); }
+  .chat-mode p { margin: 0; color: var(--ink-soft); font-size: .82rem; line-height: 1.5; }
   .starters { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .85rem; }
   .starters[hidden] { display: none; }
   .starters button, .quiet-button {
