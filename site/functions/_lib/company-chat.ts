@@ -1,4 +1,4 @@
-// Responses use IA's public pages. The conversation lives in the request and never leaves this function.
+// The local guide selects from IA’s public material and requires no external service.
 import { PUBLICATIONS } from '../../src/consts.ts';
 import { BOOK } from '../../src/press.ts';
 
@@ -153,7 +153,7 @@ export function companyReply({message, history}: ChatInput): GuideReply {
     .map(turn => topicFor(normalize(turn.content))).find(Boolean);
   const topic = current ?? previous;
   if (/privacy|(?:this|your|the) (?:chat|assistant)|other chats|are you (?:a |an )?(?:human|chatbot|ai|bot)\b|store my|save (?:this|my (?:message|chat))|keep (?:this|my (?:message|chat))|third.part|who (?:sees|reads) (?:this|my messages)/.test(words)) {
-    return reply('This website guide selects answers from IA’s public material. It processes your question and recent turns for the current reply. The chat handler sends nothing to an outside AI service and stores no conversation. Use the separate contact form if you want a person to receive an inquiry.', 'contact');
+    return reply('The company guide answers from IA’s public material on this site. If you choose public AI, your question and up to six recent messages from that mode go to Josh’s public chat service and its AI provider. IA’s chat handler does not store the conversation or create an inquiry. Use the separate contact form if you want to reach a person.', 'contact');
   }
   if (/confidential|proprietary|sensitive (?:data|material)|client (?:files|transcript)|nda|security review/.test(words)) {
     return reply('Describe the type of decision or workflow at a high level. Leave confidential material, transcripts and identifying details out of the chat and inquiry. For a project, agree on data, tools, access and decision owners with the sponsor before working on sensitive material.', 'focused', 'contact');
