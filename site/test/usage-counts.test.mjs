@@ -145,3 +145,17 @@ test('confirmed form events join the daily report only with a separate explicit 
   assert.ok(intake.length > 0);
   assert.ok(intake.every(row => !('dailyCount' in row) && !('countedStart' in row)));
 });
+
+test('Workers can forward an opted-in count and will never follow a partner redirect', async t => {
+  const { forwardCount } = await import('../functions/_lib/site-count.ts');
+  let calls=0;
+  t.mock.method(globalThis, 'fetch', async (_url, init) => {
+    assert.equal(init.redirect, 'manual');
+    assert.deepEqual(Object.keys(init).sort(), ['body','headers','method','redirect','signal']);
+    calls++;
+    return calls===1 ? new Response(null,{status:204}) : Response.redirect('https://example.invalid',307);
+  });
+  assert.equal(await forwardCount(env,origin,event.event,event.page,event.source),true);
+  assert.equal(await forwardCount(env,origin,event.event,event.page,event.source),false);
+  assert.equal(calls,2);
+});

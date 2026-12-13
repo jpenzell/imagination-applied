@@ -75,7 +75,9 @@ function containsPrivateDetail(text: string, secret?: string): boolean {
 async function publicAnswer(input: ChatInput, secret: string): Promise<string | undefined> {
   try {
     const response = await fetch(PUBLIC_CHAT, {
-      method: 'POST', redirect: 'error', credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store',
+      // Workers only supports "manual" to block redirects. Start a fresh POST
+      // with the two headers below. Do not inherit the visitor's request.
+      method: 'POST', redirect: 'manual',
       signal: AbortSignal.timeout(18_000),
       headers: { 'Content-Type': 'application/json', 'x-partner-secret': secret },
       body: JSON.stringify({ message: input.message, history: input.history }),
