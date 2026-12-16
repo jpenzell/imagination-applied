@@ -42,8 +42,16 @@ test('categorization discards free text, URL paths, query values and unknown pag
 
 test('the page counter forwards only permitted event categories to the partner route', async t => {
   const upstream = t.mock.method(globalThis, 'fetch', async () => new Response(null, {status:204}));
+  const warnings = t.mock.method(console, 'warn', () => {});
+  const enabled = {headers:{'X-IA-Daily':'1'}};
   for (const allowed of [event, {...event,event:'booking_click',source:'linkedin'}]) {
-    const result = await onRequest({request:request(allowed),env});
+    const initial = upstream.mock.callCount();
+    for (const gate of [{}, {'X-IA-Daily':'0'}, {'X-IA-Daily':'1, 0'}, {'X-IA-Daily':'1', DNT:'1'}, {'X-IA-Daily':'1', 'Sec-GPC':'1'}]) {
+      assert.equal((await onRequest({request:request(allowed,{headers:gate}),env})).status,204);
+    }
+    assert.equal(upstream.mock.callCount(),initial);
+    const result = await onRequest({request:request(allowed,enabled),env});
+    assert.equal(upstream.mock.callCount(),initial+1);
     assert.equal(result.status,204);
     assert.equal(result.headers.get('cache-control'),'no-store');
     const [url, options] = upstream.mock.calls.at(-1).arguments;
@@ -63,12 +71,29 @@ test('the page counter forwards only permitted event categories to the partner r
   for (const signal of [{'Sec-GPC':'1'},{DNT:'1'},{DNT:'yes'}]) {
     assert.equal((await onRequest({request:request(event,{headers:signal}),env})).status,204);
   }
-  assert.equal((await onRequest({request:request(),env:{}})).status,503);
+  assert.equal(warnings.mock.callCount(),0);
+  assert.equal((await onRequest({request:request(event,enabled),env:{}})).status,503);
   const preview = 'https://preview.example.invalid';
-  assert.equal((await onRequest({request:request(event,{url:preview+'/api/site-count',headers:{Origin:preview}}),env})).status,503);
+  assert.equal((await onRequest({request:request(event,{url:preview+'/api/site-count',headers:{Origin:preview,...enabled.headers}}),env})).status,503);
   assert.equal(upstream.mock.callCount(),before);
-  upstream.mock.mockImplementation(async () => new Response(null,{status:500}));
-  assert.equal((await onRequest({request:request(),env})).status,503);
+  assert.deepEqual(warnings.mock.calls.map(call => call.arguments), [['company daily count failed:', 'unconfigured']]);
+});
+
+test('failed opted-in forwards expose only fixed diagnostic categories', async t => {
+  const warnings = t.mock.method(console, 'warn', () => {});
+  const partner = t.mock.method(globalThis, 'fetch');
+  const failures = [[301,'redirect'],[401,'authorization'],[403,'authorization'],[400,'rejected'],
+    [200,'rejected'],[500,'unavailable'],[null,'unavailable']];
+  for (const [status] of failures) {
+    partner.mock.mockImplementation(async () => {
+      if (!status) throw new Error('fixture details');
+      return new Response('fixture details',{status});
+    });
+    const result = await onRequest({request:request(event,{headers:{'X-IA-Daily':'1'}}),env});
+    assert.equal(result.status,503);
+    assert.equal(await result.text(),'');
+  }
+  assert.deepEqual(warnings.mock.calls.map(call => call.arguments),failures.map(([,reason]) => ['company daily count failed:',reason]));
 });
 
 test('chat counts require the daily opt-in marker and send only a category, public page and source', async t => {
@@ -125,12 +150,13 @@ test('confirmed form events join the daily report only with a separate explicit 
   }
   for (const [marked,daily,privacy,status,expected] of [
     [false,true,false,201,1], [true,false,false,201,1], [true,true,true,201,1],
-    [true,true,false,201,2], [true,true,false,200,2],
+    [true,'ambiguous',false,201,1], [true,true,false,201,2], [true,true,false,200,2],
   ]) {
     receiptStatus = status;
     const body = new URLSearchParams({name:'Fixture',email:'fixture@example.invalid',message:'Local validation',submissionId});
     if (marked) body.set('countedStart','1');
     if (daily) body.set('dailyCount','1');
+    if (daily === 'ambiguous') body.append('dailyCount','0');
     const result = await contact(ctx(new Request(origin + '/api/contact',{
       method:'POST',headers:{Origin:origin,'Sec-Fetch-Site':'same-origin',...(privacy && {DNT:'1'})},body,
     })));
@@ -148,6 +174,7 @@ test('confirmed form events join the daily report only with a separate explicit 
 
 test('Workers can forward an opted-in count and will never follow a partner redirect', async t => {
   const { forwardCount } = await import('../functions/_lib/site-count.ts');
+  t.mock.method(console, 'warn', () => {});
   let calls=0;
   t.mock.method(globalThis, 'fetch', async (_url, init) => {
     assert.equal(init.redirect, 'manual');

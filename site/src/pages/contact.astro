@@ -112,7 +112,8 @@ const contactEmail = await text('ia.global.contactEmail', defaultText('ia.global
   <script>
     import { inquiryPrompt, inquiryReference } from '../lib/inquiry';
     import { optedIn } from '../lib/usage-counts';
-    import { allowsFormCounts, watchInquiryCounts } from '../lib/inquiry-counts';
+    import { allowsFormCounts } from '../lib/inquiry-counts';
+    import { watchInquiryCounts } from '../lib/watch-inquiry-counts';
 
     const form = document.querySelector<HTMLFormElement>('form[action="/api/contact"]');
     const submission = form?.querySelector<HTMLInputElement>('input[name="submissionId"]');

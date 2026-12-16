@@ -192,7 +192,8 @@ const onRequestPost: PagesFunction<Env> = async ({ request, env, waitUntil }) =>
   const counted = form.getAll('countedStart');
   if (receipt === 'created' && counted.length === 1 && counted[0] === '1' && sameOriginRequest(request) && !privateRequest(request.headers)) {
     console.log(JSON.stringify({ event: RECEIPT_EVENT }));
-    if (form.get('dailyCount') === '1') {
+    const daily = form.getAll('dailyCount');
+    if (daily.length === 1 && daily[0] === '1') {
       waitUntil(forwardCount(env, new URL(request.url).origin, 'form_receipt', '/contact/', 'unknown'));
     }
   }

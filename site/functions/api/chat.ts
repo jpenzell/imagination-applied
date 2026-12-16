@@ -45,7 +45,7 @@ async function readJson(input: Request | Response, limit: number): Promise<unkno
   if (Number(input.headers.get('Content-Length')) > limit) throw new BodyTooLarge();
   const reader = input.body?.getReader();
   if (!reader) throw new Error('Missing body');
-  const decoder = new TextDecoder('utf-8', { fatal: true });
+  const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: false });
   let bytes = 0;
   let text = '';
   try {
