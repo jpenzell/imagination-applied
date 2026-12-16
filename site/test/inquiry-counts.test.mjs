@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { onRequest as start } from '../functions/api/inquiry-start.ts';
 import { onRequest as contact } from '../functions/api/contact.ts';
-import { START_EVENT, RECEIPT_EVENT, allowsFormCounts, watchInquiryCounts } from '../src/lib/inquiry-counts.ts';
+import { START_EVENT, RECEIPT_EVENT, allowsFormCounts } from '../src/lib/inquiry-counts.ts';
+import { watchInquiryCounts } from '../src/lib/watch-inquiry-counts.ts';
 
 const origin = 'https://example.invalid';
 const originHeaders = { Origin: origin, 'Sec-Fetch-Site': 'same-origin' };

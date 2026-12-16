@@ -20,6 +20,7 @@ for (const [path, handler, thanks] of [
     const fallback = new Response('<html>Home</html>', { headers: { 'content-type': 'text/html' } });
     const malformed = new Response('<html>Home</html>', { headers: { 'content-type': 'application/json' } });
     const unconfirmed = [
+      null, false, 42, "wrong shape", [],
       {},
       { success: false, leadId: 10 },
       { status: 'failed' },
