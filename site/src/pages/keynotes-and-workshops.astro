@@ -71,25 +71,26 @@ const jsonLd = {
   jsonLd={jsonLd}
 >
   <section class="wrap page-head">
-    <p class="eyebrow">Ways to work together</p>
-    <h1>Keynotes and workshops</h1>
+    <p class="eyebrow"><a href="/rehearsal-room/">The Rehearsal Room</a></p>
+    <h1>Interactive workshops and keynotes</h1>
     <p class="lede">{door.for}</p>
+    <div class="actions">
+      <a class="btn" href="/contact/?topic=speaking">Ask about a workshop</a>
+      <a class="btn btn-secondary" href="#keynotes">See the keynotes</a>
+    </div>
   </section>
 
   <section class="wrap page-body">
-    <p>
-      <strong>Outcome.</strong>
-      {door.outcome}
-    </p>
-    <p>
-      Josh does not give a lecture about creativity. He makes the room part of the work.
-      Depending on the topic, the audience may direct AI live, cast an ensemble, explore
-      cognitive differences, or rehearse a consequential choice. The argument moves
-      because the room moves.
-    </p>
+    <div id="workshop">
+      <h2>What did we just promise?</h2>
+      <p>“I think the price is right. Let me double-check.” You’re still doing the math. The buyer has already put the number in the budget.</p>
+      <p>In this sample workshop, one person plays the buyer. Another has to answer a question about a revised proposal. Then the meeting moves up, an AI summary says the price has been checked, and we replay the exchange. Which words sounded final to the buyer?</p>
+      <p>Participants can speak, write or observe. The exercise works on paper with fictional records. Nobody needs an AI account or a client file.</p>
+      <p><strong>What your team keeps.</strong> {door.outcome} The sponsor receives a short summary of the patterns the group noticed.</p>
+    </div>
 
-    <div class="section-rule">
-      <h2>The portfolio</h2>
+    <div class="section-rule" id="keynotes">
+      <h2>Keynotes for your audience</h2>
       <ul class="cards">
         {
           TALKS.map((talk) => (
@@ -116,14 +117,14 @@ const jsonLd = {
     <div class="section-rule">
       <h2>Bring the idea into the work</h2>
       <p>See how a <a href="/case-studies/#half-day-workshop">healthcare HR leadership team used Copilot in a half-day workshop</a>, or how a <a href="/case-studies/#full-day-lab">talent assessment team used a full day to develop and try an idea of its own</a>.</p>
-      <p>A keynote creates shared language. A focused working engagement gives a team a way to try an approach and review what happens. Ongoing advisory and coaching provides a continuing thinking partner. Each is a direct way to work with Josh; a keynote is not a prerequisite.</p>
+      <p>A keynote creates shared language. A focused working engagement gives a team a way to try an approach and review what happens. Ongoing advisory and coaching provides a continuing thinking partner. Each stands on its own.</p>
       <p><a href="/rehearsal-room/">Explore focused working engagements →</a> · <a href="/executive-advisory/">Explore ongoing advisory and coaching →</a></p>
     </div>
 
     <div class="section-rule">
       <h2>Booking</h2>
       <p>
-        Speaking is booked through Josh directly. His speaker page carries availability,
+        For a workshop, tell us who will take part and what they need to practice. For a keynote, Josh’s speaker page carries availability,
         reel, and the full stage history.
       </p>
       <div class="actions">

@@ -139,7 +139,7 @@ const topics: Topic[] = [
   },
 ];
 
-const overview = reply('If you need a room to explore an idea together, start with a keynote or interactive workshop. If a team needs to change one piece of work, a focused engagement lets it try an approach and examine the result. If a leader needs a thinking partner across several decisions, ongoing advisory is the closer fit. Which of those describes your situation?', 'speaking', 'focused', 'advisory');
+const overview = reply('The Rehearsal Room offers three ways to work with Josh. Book an interactive workshop to practice a decision together, a focused engagement to test a change in one workflow and review the result, or ongoing advisory and coaching for recurring decisions. Each stands on its own. Josh also gives keynotes.', 'speaking', 'focused', 'advisory');
 const unknown = reply('I can help you explore IA’s work, but I don’t have enough information to answer that question from its public material. Are you deciding what to bring to a team, looking for a specific project or researching an idea? For an unpublished detail, you can ask Josh directly.', 'work', 'contact');
 const normalize = (value: string) => value.toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim();
 const topicFor = (words: string) => topics.find(topic => topic.match.test(words));
@@ -194,6 +194,14 @@ export function companyReply({message, history}: ChatInput): GuideReply {
     return reply('The Rehearsal Room can be physical, virtual or hybrid. Tell Josh where people will participate, any access needs and what they should be able to try together. He can discuss logistics and availability for your particular group.', 'focused', 'contact');
   }
   if (/\b(compare|difference between|versus|vs\.?)\b|which (?:offer|service|engagement|format)|advisory.{0,25}(?:or|and) (?:a )?(?:sprint|workshop|keynote)|(?:workshop|keynote|sprint).{0,16}(?:or|vs) (?:ongoing )?(?:coaching|advisory)/.test(words) && /keynote|speaking|workshop|advisory|coaching|focused|engagement|service|offer|format/.test(words)) return overview;
+  if (/rehearsal room|three (?:ways|products|services|engagements|options)|independently|prerequisite/.test(words)
+    && !/focused (?:work|engagement)|advisory|coaching|workshop|keynote/.test(words)) return overview;
+  if (/advisory|coaching/.test(words) && /without (?:a |an )?(?:workshop|keynote)|on its own|directly|first|prerequisite/.test(words)) {
+    return reply('You can start with ongoing advisory and coaching. Bring a decision you face repeatedly. Agree with Josh on who participates, what he will review and how you will reach him between meetings.', 'advisory', 'advisoryInquiry');
+  }
+  if (/workshop/.test(words) && topic?.id === 'speaking' && !/keynote|conference|past|case stud|previous|clients/.test(words)) {
+    return reply('In one interactive workshop, participants answer a buyer after a proposal changes. They hear what the buyer understood, then replay the exchange with an AI summary. They leave with two replies and a reason to pause before making a promise. The exercise works on paper. Who would be in your room?', 'speaking', 'eventInquiry');
+  }
   if (/releas(?:e|ed)|when.{0,20}(?:out|publish)|pre.?order|price|cost/.test(words) && topic?.id === 'book') return reply('The book page lists Artistic Intelligence: A Manifesto as forthcoming. It offers a one-time publication notice. IA’s public listing gives no confirmed release date or price.', 'book');
   if (/which (?:sectors?|industries)|(?:our|my) (?:industry|sector)|experience (?:in|with) (?:nonprofits?|manufactur|finance|banks?)|work with (?:nonprofits?|manufactur|banks?|finance)/.test(words)) {
     return reply('The public case studies cover code consulting, talent assessment, healthcare HR and learning design for Special Olympics. They establish the work behind those cases. To discuss fit in another sector, start with a specific task, its constraints and who would judge a useful result.', 'work', 'contact');

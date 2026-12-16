@@ -19,8 +19,8 @@ export const IMAGINATION_APPLIED_BLOCKS: SiteContentBlockDef[] = [
     "page": "Imagination Applied — SEO",
     "label": "Home page SEO",
     "defaultValue": {
-      "title": "Imagination Applied | AI Change, Keynotes & Advisory",
-      "description": "Turn AI's possibilities into useful work with Josh Penzell through keynotes, focused change engagements, and ongoing advisory and coaching."
+      "title": "Imagination Applied | AI Workshops, Focused Engagements & Advisory",
+      "description": "Turn AI's possibilities into useful work with Josh Penzell through interactive workshops, focused engagements, and ongoing advisory and coaching."
     }
   },
   {
@@ -39,8 +39,8 @@ export const IMAGINATION_APPLIED_BLOCKS: SiteContentBlockDef[] = [
     "page": "Imagination Applied — SEO",
     "label": "Keynotes and workshops SEO",
     "defaultValue": {
-      "title": "Keynotes and workshops",
-      "description": "Josh-led keynotes and rehearsal-based workshops on Artistic Intelligence, creativity, leadership, and the age of AI."
+      "title": "Interactive workshops and keynotes",
+      "description": "Interactive workshops and keynotes with Josh Penzell on Artistic Intelligence, creativity, leadership, and the age of AI."
     }
   },
   {
@@ -60,7 +60,7 @@ export const IMAGINATION_APPLIED_BLOCKS: SiteContentBlockDef[] = [
     "label": "Transformation consulting SEO",
     "defaultValue": {
       "title": "The Rehearsal Room",
-      "description": "Kickstart a meaningful change with sponsor preparation, a working session using your material, and follow-up after a real attempt."
+      "description": "Choose an interactive workshop, a focused engagement to test one change, or ongoing advisory and coaching with Josh Penzell. Each can be booked independently."
     }
   },
   {
@@ -70,7 +70,7 @@ export const IMAGINATION_APPLIED_BLOCKS: SiteContentBlockDef[] = [
     "label": "About SEO",
     "defaultValue": {
       "title": "About",
-      "description": "Imagination Applied brings Artistic Intelligence into organizations through keynotes, focused change engagements, and ongoing advisory and coaching."
+      "description": "Imagination Applied brings Artistic Intelligence into organizations through interactive workshops, focused engagements, and ongoing advisory and coaching."
     }
   },
   {
@@ -165,24 +165,24 @@ export const IMAGINATION_APPLIED_BLOCKS: SiteContentBlockDef[] = [
     "defaultValue": [
       {
         "href": "/keynotes-and-workshops/",
-        "title": "Keynotes and interactive workshops",
-        "for": "Open up what's possible. Give your audience a new way to understand AI and a practical opportunity to use their own judgment. Relevant examples and live exploration connect the ideas to their work.",
-        "outcome": "Relevant possibilities, shared language, participation, and a useful next step.",
-        "cta": "Bring Josh to your stage"
+        "title": "Interactive workshops and keynotes",
+        "for": "Give people a decision to make together. In a workshop, they try a response, hear what someone else understood, then try again under pressure.",
+        "outcome": "Two versions of a reply, a way to spot an unsupported promise and a decision to practice back at work.",
+        "cta": "Explore workshops and keynotes"
       },
       {
         "href": "/rehearsal-room/",
         "title": "Focused working engagements",
-        "for": "Kickstart a meaningful change. Choose where AI could make a useful difference and get a real attempt underway. We prepare with your sponsor, work with your team's material, and follow up after you try the approach.",
-        "outcome": "An agreed priority, a worked example or approach, clear responsibilities, and review after an actual attempt.",
+        "for": "Change one part of a workflow. Josh prepares with your sponsor, works through an example with the team and comes back after you try the change.",
+        "outcome": "A worked example, a named owner and a review of what happened so you can decide what to keep or revise.",
         "cta": "Explore a focused engagement"
       },
       {
         "href": "/executive-advisory/",
         "title": "Ongoing advisory and coaching",
-        "for": "Keep moving with an advisor who knows your work. Bring the decisions and difficulties that emerge as you put AI to work. Regular conversations, review of actual work, and agreed access between meetings give you a continuing thinking partner.",
-        "outcome": "Regular working conversations, review of real work, coaching, and agreed access between meetings.",
-        "cta": "Explore ongoing advisory"
+        "for": "Bring recurring decisions to an advisor who knows the history. Review actual work, get a recommendation or rehearse a conversation with Josh.",
+        "outcome": "Regular conversations, agreed access between meetings and a record of decisions to revisit after you act.",
+        "cta": "Explore advisory and coaching"
       }
     ]
   },

@@ -106,3 +106,16 @@ test('validates origin, method, JSON and character limits before responding', as
   const body = new ReadableStream({start(c){c.enqueue(encoded.slice(0,split));c.enqueue(encoded.slice(split));c.close();}});
   assert.equal((await post({}, {body,duplex:'half'})).status,200);
 });
+
+test('The Rehearsal Room includes three direct ways to engage', () => {
+  for (const text of ['What is the Rehearsal Room?', 'What are your three products?', 'Which engagement fits my team?']) {
+    const result = ask(text);
+    assert.match(result.answer, /workshop.*focused engagement.*ongoing advisory and coaching.*stands on its own/i);
+    assert.deepEqual(result.links.map(l => l.href), ['/keynotes-and-workshops/', '/rehearsal-room/', '/executive-advisory/']);
+  }
+  assert.match(ask('What happens in a workshop?').answer, /two replies/);
+  assert.match(ask('Can I start advisory without a workshop?').answer, /start with ongoing advisory/);
+  assert.match(ask('How much does a workshop cost?').answer, /fee/i);
+  assert.match(ask('What happens in a focused engagement?').answer, /after the team tries/);
+  assert.match(ask('Can I bring confidential files to a workshop?').answer, /Leave confidential/);
+});
