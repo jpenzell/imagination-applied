@@ -1,29 +1,62 @@
 ---
 import Base from '../layouts/Base.astro';
-import { SITE } from '../consts';
+import { SITE, DOORS } from '../consts';
 import { ORGANIZATION_ID } from '../lib/identity';
 
-const description = 'Kickstart a meaningful AI-related change with sponsor preparation, a working session using your material, and follow-up after a real attempt.';
+const description = 'Choose an interactive workshop, a focused engagement to test one change, or ongoing advisory and coaching with Josh Penzell. Each can be booked independently.';
 const jsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'Service',
-  '@id': `${SITE.origin}/rehearsal-room/#service`,
-  name: 'Focused working engagements',
+  '@type': 'OfferCatalog',
+  '@id': `${SITE.origin}/rehearsal-room/#offers`,
+  name: 'The Rehearsal Room',
   description,
   url: `${SITE.origin}/rehearsal-room/`,
-  provider: { '@id': ORGANIZATION_ID },
+  itemListElement: DOORS.map(door => ({
+    '@type': 'Offer',
+    url: new URL(door.href === '/rehearsal-room/' ? '/rehearsal-room/#focused-engagements' : door.href, SITE.origin).href,
+    itemOffered: {
+      '@type': 'Service',
+      '@id': new URL(`${door.href}#service`, SITE.origin).href,
+      name: door.title,
+      description: door.for,
+      provider: { '@id': ORGANIZATION_ID },
+    },
+  })),
 };
 ---
 
-<Base title="Focused Working Engagements | The Rehearsal Room" description={description} path="/rehearsal-room/" jsonLd={jsonLd}>
-  <section class="wrap page-head" id="focused-engagements">
+<Base title="The Rehearsal Room | Workshops, Focused Engagements and Advisory" description={description} path="/rehearsal-room/" jsonLd={jsonLd}>
+  <section class="wrap page-head">
+    <p class="eyebrow">Three ways to work together</p>
+    <h1>The Rehearsal Room</h1>
+    <p class="lede">A proposal changes ten minutes before a meeting. An AI summary says the price was checked. Your buyer wants a number. What do you say?</p>
+    <p>That same moment can lead to three different kinds of work with Josh Penzell. Start with whichever one fits. Each engagement stands on its own.</p>
+    <ul class="cards">
+      <li class="card card-link">
+        <p class="eyebrow">Interactive workshop</p>
+        <h2>Practice the conversation</h2>
+        <p>Try the reply twice and hear what the buyer thinks you promised. Leave with words your team can use and a reason to pause.</p>
+        <p class="outcome"><a href="/keynotes-and-workshops/#workshop">Explore the workshop →</a></p>
+      </li>
+      <li class="card card-link">
+        <p class="eyebrow">Focused engagement</p>
+        <h2>Change the handoff</h2>
+        <p>Design a clearer way to show which version was reviewed. Your team tests it, then meets with Josh to decide what to keep.</p>
+        <p class="outcome"><a href="#focused-engagements">Explore a focused engagement →</a></p>
+      </li>
+      <li class="card card-link">
+        <p class="eyebrow">Ongoing advisory and coaching</p>
+        <h2>Revisit tough calls</h2>
+        <p>Bring the next exception to an advisor who knows the history. Get a recommendation or rehearse how to explain your decision.</p>
+        <p class="outcome"><a href="/executive-advisory/">Explore advisory and coaching →</a></p>
+      </li>
+    </ul>
+  </section>
+
+  <section class="wrap section-rule" id="focused-engagements">
     <p class="eyebrow">Focused working engagements</p>
-    <h1>Kickstart a meaningful change.</h1>
-    <p class="lede">
-      Help your team choose where AI could make a useful difference and get a real attempt
-      underway. We combine preparation with the sponsor, a working session using your
-      material, and a follow-up after the team tries the approach.
-    </p>
+    <h2>Change one part of the work</h2>
+    <p class="lede">Start with a real example, a sponsor and someone who can try a change. We agree on what to test and when to review the result.</p>
     <div class="actions">
       <a class="btn" href={SITE.consultation} referrerpolicy="no-referrer" data-ia-booking="focused_hero">Talk about a focused engagement</a>
       <a class="btn btn-secondary" href="#formats">See how the work takes shape</a>
@@ -31,39 +64,20 @@ const jsonLd = {
   </section>
 
   <section class="wrap page-body">
-    <h2>Start with a real piece of work</h2>
-    <p>
-      A customer handoff. An AI-assisted business plan. A learning experience that needs
-      to change. Bring work your team recognizes, then make the intended change, affected
-      people, responsibilities, and boundaries clear.
-    </p>
-    <p>
-      You leave with an agreed priority, a worked example or approach, clear responsibilities,
-      and a way to review what happens next. We agree the output, its maturity, and who
-      carries implementation before booking.
-    </p>
-
     <div class="section-rule" id="formats">
       <span id="build"></span>
-      <h2>Prepare, try, and review</h2>
-      <p>
-        Preparation with the sponsor gives the work a purpose. The working session makes
-        a possible approach concrete. Your team then tries it in practice, and we return
-        to what happened before choosing the next move.
-      </p>
-      <p>
-        Timing follows the actual work. A focused beginning helps you get a change underway;
-        further support has its own agreed scope.
-      </p>
+      <h2>Which version did we check?</h2>
+      <p><strong>Prepare.</strong> Imagine a travel charge was added after the proposal was reviewed. Walk us through the handoff or use a fictional example. Leave confidential files with your team.</p>
+      <p><strong>Work together.</strong> Rehearse what the reviewer hands to the person sending the quote. Make the version, changes checked and questions still open easy to find.</p>
+      <p><strong>Try it.</strong> Your process owner tests the revised handoff. Can a colleague who missed the session tell which figures were checked? Count the extra steps it took to find out.</p>
+      <p><strong>Review.</strong> We look at the attempt together. You keep the worked example and a short brief with the evidence, the next decision and its owner. Your team controls implementation and release.</p>
     </div>
 
     <div class="section-rule">
       <p class="eyebrow">The Rehearsal Room</p>
-      <h2>Make the possibilities visible.</h2>
+      <h2>How rehearsal works</h2>
       <p>
-        The Rehearsal Room is the client experience: a physical, virtual, or hybrid
-        environment where leaders and teams make work visible, test human–AI roles,
-        practice judgment, and generate evidence for the next decision.
+        In person, online or in a hybrid room, we make the work visible so people can test what AI contributes and where human judgment matters.
       </p>
       <p>
         TheaterThink® brings a director's craft to your actual work. We question the assumed
@@ -107,3 +121,8 @@ const jsonLd = {
     </div>
   </section>
 </Base>
+
+<style>
+  .cards h2 { font-size: 1.55rem; margin-top: 0.4rem; }
+  .cards .eyebrow { margin-top: 0; }
+</style>

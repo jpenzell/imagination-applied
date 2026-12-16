@@ -47,9 +47,9 @@ export const BLOCKS: BlockDef[] = [
     page: `${IA} — SEO`,
     label: 'Home page SEO',
     defaultValue: {
-      title: 'Imagination Applied | AI Change, Keynotes & Advisory',
+      title: 'Imagination Applied | AI Workshops, Focused Engagements & Advisory',
       description:
-        "Turn AI's possibilities into useful work with Josh Penzell through keynotes, focused change engagements, and ongoing advisory and coaching.",
+        "Turn AI's possibilities into useful work with Josh Penzell through interactive workshops, focused engagements, and ongoing advisory and coaching.",
     },
   },
   {
@@ -69,9 +69,9 @@ export const BLOCKS: BlockDef[] = [
     page: `${IA} — SEO`,
     label: 'Keynotes and workshops SEO',
     defaultValue: {
-      title: 'Keynotes and workshops',
+      title: 'Interactive workshops and keynotes',
       description:
-        'Josh-led keynotes and rehearsal-based workshops on Artistic Intelligence, creativity, leadership, and the age of AI.',
+        'Interactive workshops and keynotes with Josh Penzell on Artistic Intelligence, creativity, leadership, and the age of AI.',
     },
   },
   {
@@ -93,7 +93,7 @@ export const BLOCKS: BlockDef[] = [
     defaultValue: {
       title: 'The Rehearsal Room',
       description:
-        'Kickstart a meaningful change with sponsor preparation, a working session using your material, and follow-up after a real attempt.',
+        'Choose an interactive workshop, a focused engagement to test one change, or ongoing advisory and coaching with Josh Penzell. Each can be booked independently.',
     },
   },
   {
@@ -104,7 +104,7 @@ export const BLOCKS: BlockDef[] = [
     defaultValue: {
       title: 'About',
       description:
-        'Imagination Applied brings Artistic Intelligence into organizations through keynotes, focused change engagements, and ongoing advisory and coaching.',
+        'Imagination Applied brings Artistic Intelligence into organizations through interactive workshops, focused engagements, and ongoing advisory and coaching.',
     },
   },
   {

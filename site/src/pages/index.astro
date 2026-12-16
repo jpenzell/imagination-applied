@@ -34,6 +34,7 @@ interface Door {
   outcome: string;
   cta?: string;
 }
+const doorLink = (door: Door) => door.href === '/rehearsal-room/' ? '/rehearsal-room/#focused-engagements' : door.href;
 const doors = await list<Door>('ia.doors.items.v2', DEFAULTS['ia.doors.items.v2'] as Door[]);
 
 // Accent the last word while retaining an editable headline.
@@ -45,10 +46,10 @@ const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'OfferCatalog',
   '@id': `${SITE.origin}/#ways-to-work-together`,
-  name: 'Ways to work with Imagination Applied',
+  name: 'The Rehearsal Room at Imagination Applied',
   itemListElement: doors.map((door) => ({
     '@type': 'Offer',
-    url: new URL(door.href, SITE.origin).href,
+    url: new URL(doorLink(door), SITE.origin).href,
     itemOffered: {
       '@type': 'Service',
       '@id': new URL(`${door.href}#service`, SITE.origin).href,
@@ -72,10 +73,37 @@ const jsonLd = {
       <p class="lede">{lede}</p>
       <div class="actions">
         <a class="btn" href={SITE.consultation} referrerpolicy="no-referrer" data-ia-booking="home_primary">Discuss your work with Josh</a>
-        <a class="btn btn-secondary" href="/case-studies/">See what teams built</a>
+        <a class="btn btn-secondary" href="#ways-to-work-together">See the three engagements</a>
       </div>
     </div>
     <HandoffExample compact />
+  </section>
+
+  <section class="wrap section-rule" id="ways-to-work-together">
+    <p class="eyebrow">The Rehearsal Room</p>
+    <h2>Three ways to work together</h2>
+    <p class="muted">
+      Practice a decision with your team, change one workflow or get help with recurring decisions. Each engagement stands on its own.
+    </p>
+    <ul class="cards">
+      {
+        doors.map((door) => (
+          <li class="card card-link">
+            <h3><a href={doorLink(door)}>{door.title}</a></h3>
+            <p>{door.for}</p>
+            <p class="outcome">
+              <strong>Outcome</strong>
+              {door.outcome}
+            </p>
+            <p><a href={doorLink(door)}>{door.cta ?? 'Explore this engagement'} →</a></p>
+          </li>
+        ))
+      }
+    </ul>
+    <p>
+      Working on a course or curriculum? Explore our{' '}
+      <a href="/learning-design/">learning experience design and advisory</a> work.
+    </p>
   </section>
 
   <section class="wrap section-rule project">
@@ -91,32 +119,6 @@ const jsonLd = {
       <p>The Interactive Experience is available in six languages.</p>
       <a href="/case-studies/#inclusion-academy">Read how the Interactive Experience was built →</a>
     </div>
-  </section>
-
-  <section class="wrap section-rule" id="ways-to-work-together">
-    <h2>Ways to work together</h2>
-    <p class="muted">
-      Each engagement stands on its own. Start with the audience, challenge, or continuing relationship you need.
-    </p>
-    <ul class="cards">
-      {
-        doors.map((door) => (
-          <li class="card card-link">
-            <h3><a href={door.href}>{door.title}</a></h3>
-            <p>{door.for}</p>
-            <p class="outcome">
-              <strong>Outcome</strong>
-              {door.outcome}
-            </p>
-            <p><a href={door.href}>{door.cta ?? 'Explore this engagement'} →</a></p>
-          </li>
-        ))
-      }
-    </ul>
-    <p>
-      Working on a course or curriculum? Explore our{' '}
-      <a href="/learning-design/">learning experience design and advisory</a> work.
-    </p>
   </section>
 
   <section class="wrap section-rule">

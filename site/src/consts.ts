@@ -42,8 +42,8 @@ export const SITE = {
 } as const;
 
 export const NAV = [
-  { href: '/keynotes-and-workshops/', label: 'Keynotes' },
-  { href: '/rehearsal-room/', label: 'Focused engagements' },
+  { href: '/keynotes-and-workshops/', label: 'Workshops & keynotes' },
+  { href: '/rehearsal-room/', label: 'The Rehearsal Room' },
   { href: '/executive-advisory/', label: 'Advisory & coaching' },
   { href: '/learning-design/', label: 'Learning design' },
   { href: '/case-studies/', label: 'Work' },
@@ -57,24 +57,24 @@ export const NAV = [
 export const DOORS = [
   {
     href: '/keynotes-and-workshops/',
-    title: 'Keynotes and interactive workshops',
-    for: "Open up what's possible. Give your audience a new way to understand AI and a practical opportunity to use their own judgment. Relevant examples and live exploration connect the ideas to their work.",
-    outcome: 'Relevant possibilities, shared language, participation, and a useful next step.',
-    cta: 'Bring Josh to your stage',
+    title: 'Interactive workshops and keynotes',
+    for: 'Give people a decision to make together. In a workshop, they try a response, hear what someone else understood, then try again under pressure.',
+    outcome: 'Two versions of a reply, a way to spot an unsupported promise and a decision to practice back at work.',
+    cta: 'Explore workshops and keynotes',
   },
   {
     href: '/rehearsal-room/',
     title: 'Focused working engagements',
-    for: "Kickstart a meaningful change. Choose where AI could make a useful difference and get a real attempt underway. We prepare with your sponsor, work with your team's material, and follow up after you try the approach.",
-    outcome: 'An agreed priority, a worked example or approach, clear responsibilities, and review after an actual attempt.',
+    for: 'Change one part of a workflow. Josh prepares with your sponsor, works through an example with the team and comes back after you try the change.',
+    outcome: 'A worked example, a named owner and a review of what happened so you can decide what to keep or revise.',
     cta: 'Explore a focused engagement',
   },
   {
     href: '/executive-advisory/',
     title: 'Ongoing advisory and coaching',
-    for: 'Keep moving with an advisor who knows your work. Bring the decisions and difficulties that emerge as you put AI to work. Regular conversations, review of actual work, and agreed access between meetings give you a continuing thinking partner.',
-    outcome: 'Regular working conversations, review of real work, coaching, and agreed access between meetings.',
-    cta: 'Explore ongoing advisory',
+    for: 'Bring recurring decisions to an advisor who knows the history. Review actual work, get a recommendation or rehearse a conversation with Josh.',
+    outcome: 'Regular conversations, agreed access between meetings and a record of decisions to revisit after you act.',
+    cta: 'Explore advisory and coaching',
   },
 ] as const;
 
