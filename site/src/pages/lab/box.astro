@@ -15,14 +15,27 @@ const game = 'https://whats-in-the-box-holiday.lovable.app/';
       <a href={game} target="_blank" rel="noopener noreferrer">Open the game ↗</a>
     </div>
     <iframe
+      id="holiday-box"
       title={title}
       src={game}
       referrerpolicy="no-referrer"
-      sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
+      sandbox="allow-scripts allow-same-origin allow-forms"
       allow="clipboard-write"
     ></iframe>
   </div>
 </Base>
+
+<script>
+  // The game's own home and Lab links target this site. On production, lift
+  // those returns out of the frame so a second game cannot nest inside it.
+  const frame = document.querySelector<HTMLIFrameElement>('#holiday-box');
+  frame?.addEventListener('load', () => {
+    // While the external game is active, contentDocument is null.
+    const path = frame.contentDocument?.location.pathname;
+    if (path === '/lab/') window.location.replace('/lab/#instruments');
+    if (path === '/') window.location.replace('/');
+  });
+</script>
 
 <style>
   /* The game supplies its own brand header. Keep the site footer below the game. */
