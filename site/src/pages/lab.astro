@@ -9,6 +9,24 @@ const description =
 
 const items = [
   {
+    eyebrow: 'Holiday guessing game',
+    title: 'What’s in the Box?',
+    description:
+      'Ask a wrapped present five yes-or-no questions. It’ll answer. Good luck getting a straight answer.',
+    href: '/lab/box/',
+    placement: 'holiday_box',
+    cta: 'Play the game',
+  },
+  {
+    eyebrow: 'Direction rehearsal',
+    title: 'Direct the Holiday Pageant',
+    description:
+      'Pick a show, give an AI cast three director’s notes, and watch opening night change.',
+    href: 'https://direct-the-holiday-pageant.lovable.app',
+    placement: 'holiday_pageant',
+    cta: 'Direct the pageant',
+  },
+  {
     eyebrow: 'Attention experiment',
     title: 'What Your Eyes Tell You',
     description:
@@ -93,7 +111,7 @@ const jsonLd = {
   hasPart: items.map((item) => ({
     '@type': 'WebApplication',
     name: item.title,
-    url: item.href,
+    url: new URL(item.href, SITE.origin).href,
   })),
 };
 ---
@@ -116,7 +134,7 @@ const jsonLd = {
     <p class="eyebrow">Compare. Diagnose. Rehearse. Question.</p>
     <h2>Choose the instrument that matches the thing you are trying to see.</h2>
     <p class="muted">
-      Choose an experiment below. The links open the working instruments on joshpenzell.com.
+      Choose an experiment below.
     </p>
     <ul class="cards lab-grid">
       {
