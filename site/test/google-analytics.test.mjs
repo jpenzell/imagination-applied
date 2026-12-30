@@ -24,7 +24,7 @@ function fixture(pref, browser = {}, path = '/', host = origin, cookies = '_ga=1
       head: { append: node => tags.push(node) },
     },
   };
-  initGoogleAnalytics(win);
+  initGoogleAnalytics(win, () => win.localStorage.getItem('cookieConsent'));
   return {
     win, tags, removed,
     show: () => listeners.pageshow(),

@@ -31,9 +31,9 @@ test('untagged referrals record fixed service labels without retaining a URL, qu
 test('only approved, included references reach intake, separately from the original message and campaign', async (t) => {
   const deliver = t.mock.method(globalThis, 'fetch', async () => Response.json({success: true, leadId: 1}, {status: 201}));
   for (const [context, label] of [['adoption-sprint', 'AI adoption sprint'], ['adoption-research', 'Adoption Without Confidence'], ['https://private.invalid/', undefined], ['constructor', undefined], ['', undefined]]) {
-    const fields = {name: 'Buyer', email: 'buyer@example.invalid', message: 'Our own words.', topic: 'consulting', utm_content: 'lab_company_cta'};
+    const fields = {name: 'Buyer', email: 'buyer@example.invalid', message: 'Our own words.', topic: 'consulting', allowAttribution:'1', utm_content: 'lab_company_cta'};
     if (context) fields.context = context;
-    const response = await contact({request: new Request('https://example.invalid/api/contact', {method: 'POST', body: new URLSearchParams(fields)}), env: {PARTNER_SECRET: 'fixture', LEADS_ENDPOINT: 'https://example.invalid/receiver'}});
+    const response = await contact({request: new Request('https://example.invalid/api/contact', {method: 'POST', headers:{Origin:'https://example.invalid'}, body: new URLSearchParams(fields)}), env: {PARTNER_SECRET: 'fixture', LEADS_ENDPOINT: 'https://example.invalid/receiver'}});
     assert.equal(response.status, 303);
     const payload = JSON.parse(deliver.mock.calls.at(-1).arguments[1].body);
     assert.equal(payload.inquiryContext, label);

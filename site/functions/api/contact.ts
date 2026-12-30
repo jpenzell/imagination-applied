@@ -123,7 +123,9 @@ const onRequestPost: PagesFunction<Env> = async ({ request, env, waitUntil }) =>
   const validId = typeof suppliedId === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(suppliedId);
   if (suppliedId && !validId) return problem('Please open a fresh contact form and try again.', 400, env);
   const submissionId = validId ? suppliedId : crypto.randomUUID();
-  const collect = !privateRequest(request.headers);
+  const attribution = form.getAll('allowAttribution');
+  const collect = attribution.length === 1 && attribution[0] === '1' &&
+    sameOriginRequest(request) && !privateRequest(request.headers);
   const readTouch = (key: 'firstTouch' | 'latestTouch') => {
     const raw = form.get(key);
     if (!collect || typeof raw !== 'string' || raw.length > 1024) return;
@@ -143,6 +145,7 @@ const onRequestPost: PagesFunction<Env> = async ({ request, env, waitUntil }) =>
     name, email, organization, topic, message, submissionId, landingPage,
     utm_source: campaign.source, utm_medium: campaign.medium, utm_campaign: campaign.name, utm_content: campaign.content,
   };
+  if (collect) retryFields.allowAttribution = '1';
   if (reference && typeof context === 'string') retryFields.context = context;
   if (firstTouch) retryFields.firstTouch = JSON.stringify(firstTouch);
   if (latestTouch) retryFields.latestTouch = JSON.stringify(latestTouch);
@@ -190,12 +193,11 @@ const onRequestPost: PagesFunction<Env> = async ({ request, env, waitUntil }) =>
   }
 
   const counted = form.getAll('countedStart');
-  if (receipt === 'created' && counted.length === 1 && counted[0] === '1' && sameOriginRequest(request) && !privateRequest(request.headers)) {
+  const daily = form.getAll('dailyCount');
+  if (receipt === 'created' && counted.length === 1 && counted[0] === '1' &&
+      daily.length === 1 && daily[0] === '1' && sameOriginRequest(request) && !privateRequest(request.headers)) {
     console.log(JSON.stringify({ event: RECEIPT_EVENT }));
-    const daily = form.getAll('dailyCount');
-    if (daily.length === 1 && daily[0] === '1') {
-      waitUntil(forwardCount(env, new URL(request.url).origin, 'form_receipt', '/contact/', 'unknown'));
-    }
+    waitUntil(forwardCount(env, new URL(request.url).origin, 'form_receipt', '/contact/', 'unknown'));
   }
   return Response.redirect(new URL('/contact/thanks/', request.url).href, 303);
 };

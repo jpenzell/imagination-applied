@@ -291,11 +291,11 @@ const fullTitle = path === '/' ? title : `${title} | ${SITE.name}`;
     </script>
     <script>
       import { companyLink, inquiryJourney } from '../lib/inquiry-attribution';
-      import { allowsFormCounts } from '../lib/inquiry-counts';
       import { optedIn } from '../lib/usage-counts';
+      import { readUsagePreference } from '../lib/usage-preference';
 
       const key = 'ia-inquiry-attribution';
-      const permitted = () => allowsFormCounts(navigator, () => localStorage.getItem('cookieConsent'));
+      const permitted = () => optedIn(navigator, readUsagePreference);
       const links = document.querySelectorAll<HTMLAnchorElement>('a[data-ia-booking], a[data-ia-speaking], a[data-ia-lab]');
       let mayReadArrival = permitted();
       const updateJourney = () => {
@@ -313,6 +313,7 @@ const fullTitle = path === '/' ? title : `${title} | ${SITE.name}`;
         }
         const active = journey.firstTouch ?? journey.latestTouch;
         const fields: Record<string, string> = {
+          allowAttribution: allowed ? '1' : '',
           firstTouch: journey.firstTouch ? JSON.stringify(journey.firstTouch) : '',
           latestTouch: journey.latestTouch ? JSON.stringify(journey.latestTouch) : '',
           landingPage: allowed ? active?.landingPage ?? journey.entry : '/contact/',
@@ -325,8 +326,7 @@ const fullTitle = path === '/' ? title : `${title} | ${SITE.name}`;
         }
         for (const link of links) {
           const chat = link.dataset.iaBooking === 'company_chat';
-          const allowLabels = chat ? optedIn(navigator, () => localStorage.getItem('cookieConsent')) : allowed;
-          link.href = companyLink(link.href, link.dataset.iaBooking || '', link.dataset.iaSpeaking || '', link.dataset.iaLab || '', allowLabels);
+          link.href = companyLink(link.href, link.dataset.iaBooking || '', link.dataset.iaSpeaking || '', link.dataset.iaLab || '', allowed);
           link.referrerPolicy = !chat && allowed ? 'strict-origin-when-cross-origin' : 'no-referrer';
         }
       };

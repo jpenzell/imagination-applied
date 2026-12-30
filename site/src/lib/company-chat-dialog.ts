@@ -1,5 +1,6 @@
 import { maxQuestionLength, requestCompanyReply, type ChatLink, type ChatMessage } from './company-chat.ts';
 import { optedIn } from './usage-counts.ts';
+import { readUsagePreference } from './usage-preference.ts';
 
 type UsageEvent = 'chat_open' | 'chat_message' | 'chat_handoff';
 
@@ -25,7 +26,7 @@ export function initCompanyChat() {
   publicAI.checked = false;
 
   function record(event: UsageEvent) {
-    if (counted.has(event) || !optedIn(navigator, () => localStorage.getItem('cookieConsent'))) return;
+    if (counted.has(event) || !optedIn(navigator, readUsagePreference)) return;
     counted.add(event);
     document.dispatchEvent(new CustomEvent('ia-chat-usage', { detail: event }));
   }
