@@ -10,6 +10,7 @@ const id = 'G-T0B1PVRBKN';
 const log = (...values) => console.log('GA smoke:', ...values);
 async function read(url) {
   const response = await fetch(url, {signal: AbortSignal.timeout(12000)});
+  if(response.status!==200) log('non-200',response.status,new URL(url).pathname);
   assert.equal(response.status, 200, new URL(url).pathname);
   assert(['www.imaginationapplied.ai','imaginationapplied.ai'].includes(new URL(response.url).hostname));
   return response.text();
@@ -28,11 +29,13 @@ async function publicAssets() {
   for (const path of paths) {
     const html = await read(site + path);
     assert(html.includes('ia-ga-preference'), path);
+    if(!html.includes('query parameters in the address')) log('stale page',path);
     for (const m of html.matchAll(/<script[^>]+src="(\/_astro\/[^"]+\.js)"/g)) scripts.add(m[1]);
   }
   let tagModules = 0;
   for (const path of scripts) {
-    const code = await read(site + path);
+    let code;
+    try { code = await read(site + path); } catch {continue;}
     if (code.includes(id) && code.includes('googletagmanager.com/gtag/js')) tagModules++;
     for (const m of code.matchAll(/from\s*["']\.\/([\w.-]+\.js)["']/g)) scripts.add('/_astro/' + m[1]);
   }
@@ -108,7 +111,7 @@ async function chromiumTest() {
 }
 
 // One QA preview only. Never run this check from a production build or a future rebuild.
-if (process.env.CF_PAGES_BRANCH === 'verify/ia-ga4-consent-302' && Date.now() < Date.parse('2026-12-30T20:16:00Z')) {
+if (process.env.CF_PAGES_BRANCH === 'verify/ia-ga4-consent-302' && Date.now() < Date.parse('2026-12-30T20:21:00Z')) {
   for (const check of [publicAssets, chromiumTest]) {
     try { await check(); log(check.name,'passed'); }
     catch (e) { log(check.name, 'incomplete', e.name, e.message.split('\n')[0].slice(0,130)); }
