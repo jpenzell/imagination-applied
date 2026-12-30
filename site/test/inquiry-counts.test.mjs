@@ -10,7 +10,7 @@ const originHeaders = { Origin: origin, 'Sec-Fetch-Site': 'same-origin' };
 
 test('privacy signals or unavailable preferences suppress counting', () => {
   const none = () => null;
-  assert.equal(allowsFormCounts({}, none), true);
+  assert.equal(allowsFormCounts({}, none), false);
   assert.equal(allowsFormCounts({doNotTrack: '0'}, () => '{"analytics":true}'), true);
   for (const dnt of ['1', 'yes']) assert.equal(allowsFormCounts({doNotTrack: dnt}, none), false);
   assert.equal(allowsFormCounts({globalPrivacyControl: true}, none), false);
@@ -20,7 +20,7 @@ test('privacy signals or unavailable preferences suppress counting', () => {
 
 test('start endpoint accepts only the same-origin empty fixed event; its log has no request data', async (t) => {
   const log = t.mock.method(console, 'log', () => {});
-  const req = (extra = {}, init = {}, query = '') => start({request: new Request(origin + '/api/inquiry-start' + query, {
+  const req = (extra = {}, init = {}, query = '') => start({waitUntil() {}, request: new Request(origin + '/api/inquiry-start' + query, {
     method: 'POST', headers: {...originHeaders, 'X-IA-Event': START_EVENT, ...extra}, ...init,
   })});
   assert.equal((await req({}, { method: 'GET' })).status, 405);
@@ -32,13 +32,13 @@ test('start endpoint accepts only the same-origin empty fixed event; its log has
   assert.equal((await req({'Content-Type':'application/json'}, {body:'{"message":"test"}'})).status, 400);
   assert.equal((await req({}, {body:new Uint8Array([1,2])})).status, 400);
   assert.equal((await req({}, {}, '?topic=other')).status, 400);
-  for (const hdr of [{'Sec-GPC':'1'}, {DNT:'1'}, {DNT:'yes'}]) {
+  for (const hdr of [{}, {'X-IA-Daily':'0'}, {'X-IA-Daily':'1','Sec-GPC':'1'}, {'X-IA-Daily':'1',DNT:'1'}, {'X-IA-Daily':'1',DNT:'yes'}]) {
     const result = await req(hdr);
     assert.equal(result.status, 204);
     assert.equal(result.headers.get('X-IA-Counted'), null);
   }
   assert.equal(log.mock.callCount(), 0);
-  const result = await req();
+  const result = await req({'X-IA-Daily':'1'});
   assert.equal(result.headers.get('X-IA-Counted'), '1');
   assert.deepEqual(log.mock.calls.map(c => c.arguments), [[JSON.stringify({event: START_EVENT})]]);
 });
@@ -59,7 +59,7 @@ test('one real edit marks one eligible native submission, even before the start 
   assert.equal(fetch.mock.callCount(), 1);
   const [url, options] = fetch.mock.calls[0].arguments;
   assert.equal(url, '/api/inquiry-start'); assert.equal(options.credentials, 'omit'); assert.equal(options.body, undefined);
-  assert.deepEqual(options.headers, {'X-IA-Event': START_EVENT});
+  assert.deepEqual(options.headers, {'X-IA-Event': START_EVENT, 'X-IA-Daily':'1'});
   assert.equal(serialize(), null); // inspecting FormData is not a submission
   allowed = false; events.get('submit')(); assert.equal(serialize(), null);
   allowed = true; events.get('submit')(); assert.equal(serialize(), '1');
@@ -71,13 +71,14 @@ test('one real edit marks one eligible native submission, even before the start 
 test('only accepted measured submissions log a receipt, without contact data or lead ID', async (t) => {
   const log = t.mock.method(console, 'log', () => {});
   const fetch = t.mock.method(globalThis, 'fetch', async () => Response.json({success:true, leadId:7}, {status:201}));
-  const req = (markers, headers = {}, honeypot = false) => {
+  const req = (markers, headers = {}, honeypot = false, daily = ['1']) => {
     const body = new URLSearchParams({name:'Buyer',email:'buyer@example.invalid',message:'Local fixture'});
+    daily.forEach(value => body.append('dailyCount', value));
     markers.forEach(value => body.append('countedStart', value));
     if (honeypot) body.set('company_website', 'filled');
-    return contact({request: new Request(origin + '/api/contact', {method:'POST',headers:{...originHeaders,...headers},body}), env:{PARTNER_SECRET:'fixture', LEADS_ENDPOINT:origin+'/receiver'}});
+    return contact({waitUntil() {}, request: new Request(origin + '/api/contact', {method:'POST',headers:{...originHeaders,...headers},body}), env:{PARTNER_SECRET:'fixture', LEADS_ENDPOINT:origin+'/receiver'}});
   };
-  for (const args of [[[]], [['0']], [['1','1']], [['1'], {DNT:'1'}], [['1'], {'Sec-GPC':'1'}], [['1'], {Origin:'https://other.invalid'}], [['1'], {}, true]]) {
+  for (const args of [[['1'], {}, false, []], [['1'], {}, false, ['1','0']], [[]], [['0']], [['1','1']], [['1'], {DNT:'1'}], [['1'], {'Sec-GPC':'1'}], [['1'], {Origin:'https://other.invalid'}], [['1'], {}, true]]) {
     assert.equal((await req(...args)).status, 303);
   }
   assert.equal(log.mock.callCount(), 0);

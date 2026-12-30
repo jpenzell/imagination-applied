@@ -20,12 +20,10 @@ export const onRequest: PagesFunction<CountEnv> = async ({ request, env, waitUnt
       return new Response(null, { status: 400, headers });
     }
   }
-  if (!privateRequest(request.headers)) {
+  if (request.headers.get('X-IA-Daily') === '1' && !privateRequest(request.headers)) {
     console.log(JSON.stringify({ event: START_EVENT }));
     headers.set('X-IA-Counted', '1');
-    if (request.headers.get('X-IA-Daily') === '1') {
-      waitUntil(forwardCount(env, new URL(request.url).origin, 'form_start', '/contact/', 'unknown'));
-    }
+    waitUntil(forwardCount(env, new URL(request.url).origin, 'form_start', '/contact/', 'unknown'));
   }
   return new Response(null, { status: 204, headers });
 };

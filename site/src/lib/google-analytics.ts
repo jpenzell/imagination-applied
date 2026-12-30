@@ -1,3 +1,4 @@
+import { readUsagePreference } from './usage-preference.ts';
 import { knownPage, optedIn } from './usage-counts.ts';
 
 const id = 'G-T0B1PVRBKN';
@@ -18,7 +19,7 @@ export function allowsGoogleAnalytics(browser: Navigator, read: () => string | n
   }
 }
 
-export function initGoogleAnalytics(win: TagWindow) {
+export function initGoogleAnalytics(win: TagWindow, read = readUsagePreference) {
   const { document, location } = win;
   if (!['https://imaginationapplied.ai', 'https://www.imaginationapplied.ai'].includes(location.origin)) return;
 
@@ -26,7 +27,6 @@ export function initGoogleAnalytics(win: TagWindow) {
   let configured = false;
   let paused = false;
   let lastConsent: boolean | undefined;
-  const read = () => win.localStorage.getItem('cookieConsent');
   function gtag(..._args: unknown[]) {
     (win.dataLayer ??= []).push(arguments);
   }

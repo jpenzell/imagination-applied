@@ -46,6 +46,7 @@ const contactEmail = await text('ia.global.contactEmail', defaultText('ia.global
 
     <form class="form" method="POST" action="/api/contact" style="margin-top:2rem">
       <input type="hidden" name="submissionId" />
+      <input type="hidden" name="allowAttribution" />
       <input type="hidden" name="firstTouch" />
       <input type="hidden" name="latestTouch" />
       <input type="hidden" name="utm_source" />
@@ -55,8 +56,8 @@ const contactEmail = await text('ia.global.contactEmail', defaultText('ia.global
       <input type="hidden" name="landingPage" value="/contact/" />
       <details id="form-counts" hidden>
         <summary>Form privacy and usage counts</summary>
-        <p>We count first edits and confirmed deliveries without contact details or message text. Global Privacy Control, Do Not Track or a saved analytics opt-out turns counting off. If you allow site usage counts in the footer, these two events also contribute to our daily report. You can always send the form.</p>
-        <label><input type="checkbox" id="allow-form-counts" checked /> Include this form in usage counts</label>
+        <p>If you allow usage counts in the footer, we count first edits and confirmed deliveries without including your contact details or message in the totals. You can exclude this form here. Global Privacy Control and Do Not Track turn counts off. You can always send the form.</p>
+        <label><input type="checkbox" id="allow-form-counts" disabled /> Include this form in usage counts</label>
       </details>
       <p class="muted">Name, email, topic and message are required.</p>
       <div class="field">
@@ -111,7 +112,7 @@ const contactEmail = await text('ia.global.contactEmail', defaultText('ia.global
   </section>
   <script>
     import { inquiryPrompt, inquiryReference } from '../lib/inquiry';
-    import { optedIn } from '../lib/usage-counts';
+    import { readUsagePreference } from '../lib/usage-preference';
     import { allowsFormCounts } from '../lib/inquiry-counts';
     import { watchInquiryCounts } from '../lib/watch-inquiry-counts';
 
@@ -120,7 +121,7 @@ const contactEmail = await text('ia.global.contactEmail', defaultText('ia.global
     if (submission && !submission.value && typeof crypto.randomUUID === 'function') submission.value = crypto.randomUUID();
     const notice = document.querySelector<HTMLElement>('#form-counts');
     const allowCounts = document.querySelector<HTMLInputElement>('#allow-form-counts');
-    const privacyAllowsCounts = () => allowsFormCounts(navigator, () => localStorage.getItem('cookieConsent'));
+    const privacyAllowsCounts = () => allowsFormCounts(navigator, readUsagePreference);
     if (form && notice && allowCounts) {
       notice.hidden = false;
       const enabled = privacyAllowsCounts();
@@ -128,8 +129,7 @@ const contactEmail = await text('ia.global.contactEmail', defaultText('ia.global
       allowCounts.addEventListener("change", () => { includeForm = allowCounts.checked; });
       allowCounts.checked = enabled;
       allowCounts.disabled = !enabled;
-      watchInquiryCounts(form, () => allowCounts.checked && privacyAllowsCounts(),
-        () => optedIn(navigator, () => localStorage.getItem('cookieConsent')));
+      watchInquiryCounts(form, () => allowCounts.checked && privacyAllowsCounts());
       document.addEventListener('ia-usage-preference-change', () => {
         const enabledNow = privacyAllowsCounts();
         allowCounts.checked = enabledNow && includeForm;

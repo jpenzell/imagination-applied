@@ -12,10 +12,5 @@ export function sameOriginRequest(request: Request): boolean {
   return request.headers.get('Origin') === new URL(request.url).origin && (site === null || site === 'same-origin');
 }
 
-export function allowsFormCounts(browser: { globalPrivacyControl?: boolean; doNotTrack?: string | null }, readPreference: () => string | null): boolean {
-  if (browser.globalPrivacyControl || optedOutDnt(browser.doNotTrack)) return false;
-  try {
-    const preference = readPreference();
-    return preference === null || JSON.parse(preference)?.analytics === true;
-  } catch { return false; }
-}
+// Form measurement uses the same explicit opt-in as all other usage counts.
+export { optedIn as allowsFormCounts } from './usage-counts.ts';

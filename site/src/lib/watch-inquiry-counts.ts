@@ -2,7 +2,7 @@ import { START_EVENT } from './inquiry-counts.ts';
 
 // These are independent aggregate events. A quick submission can reach the server before
 // the first-edit request finishes; delivery and its receipt must not wait for that request.
-export function watchInquiryCounts(form: HTMLFormElement, allowed: () => boolean, allowDaily: () => boolean = () => false): void {
+export function watchInquiryCounts(form: HTMLFormElement, allowed: () => boolean): void {
   let attempted = false;
   let receiptEligible = false;
   let submitting = false;
@@ -13,14 +13,14 @@ export function watchInquiryCounts(form: HTMLFormElement, allowed: () => boolean
     receiptEligible = true;
     void fetch('/api/inquiry-start', {
       method: 'POST', mode: 'same-origin', credentials: 'omit', referrerPolicy: 'origin', keepalive: true,
-      headers: { 'X-IA-Event': START_EVENT, ...(allowDaily() && { 'X-IA-Daily': '1' }) },
+      headers: { 'X-IA-Event': START_EVENT, 'X-IA-Daily': '1' },
     }).catch(() => {});
   });
   form.addEventListener('submit', () => { submitting = receiptEligible && allowed(); });
   form.addEventListener('formdata', event => {
     if (submitting && allowed()) {
       event.formData.set('countedStart', '1');
-      if (allowDaily()) event.formData.set('dailyCount', '1');
+      event.formData.set('dailyCount', '1');
       receiptEligible = false;
     }
     submitting = false;
