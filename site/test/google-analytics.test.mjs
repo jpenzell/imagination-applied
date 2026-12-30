@@ -6,19 +6,19 @@ const both = '{"analytics":true,"googleAnalytics":true}';
 const origin = 'https://www.imaginationapplied.ai';
 const disabled = 'ga-disable-G-T0B1PVRBKN';
 
-function fixture(pref, browser = {}, path = '/', host = origin) {
+function fixture(pref, browser = {}, path = '/', host = origin, cookies = '_ga=123; _ga_T0B1PVRBKN=abc; unrelated=1', search = '', referrer = '') {
   const tags = [];
   const removed = [];
   const listeners = {};
   const win = {
-    location: { origin: host, pathname: path, search: '?email=private', hash: '#private' },
+    location: { origin: host, pathname: path, search, hash: '#private' },
     navigator: browser,
     localStorage: { getItem: () => typeof pref === 'function' ? pref() : pref },
     addEventListener: (key, fn) => { listeners[key] = fn; },
     document: {
-      referrer: 'https://example.com/private/',
+      referrer,
       addEventListener: (key, fn) => { listeners[key] = fn; },
-      get cookie() { return 'ia_ga=123; ia_ga_T0B1PVRBKN=abc; unrelated=1'; },
+      get cookie() { return cookies; },
       set cookie(value) { removed.push(value); },
       createElement: name => ({name}),
       head: { append: node => tags.push(node) },
@@ -85,7 +85,8 @@ test('withdrawal disables measurement and removes only IA cookies, even after a 
   ctx.change('{"analytics":true,"googleAnalytics":false}');
   assert.equal(ctx.win[disabled], true);
   assert.equal(ctx.win.dataLayer.at(-1)[2].analytics_storage, 'denied');
-  assert.deepEqual(ctx.removed.map(value => value.split('=')[0]), ['ia_ga', 'ia_ga_T0B1PVRBKN']);
+  assert.deepEqual(ctx.removed.map(value => value.split('=')[0]), ['_ga_T0B1PVRBKN', '_ga_T0B1PVRBKN', '_ga', '_ga']);
+  assert.equal(ctx.removed.filter(value => value.includes('Domain=imaginationapplied.ai')).length, 2);
   ctx.change(both);
   assert.equal(ctx.win[disabled], false);
   assert.equal(ctx.win.dataLayer.at(-1)[2].analytics_storage, 'granted');
@@ -101,7 +102,7 @@ test('an opt-out on a page outside the count list still removes GA cookies', () 
   assert.equal(ctx.tags.length, 0);
   assert.equal(ctx.removed.length, 0);
   ctx.change('{"analytics":false,"googleAnalytics":false}');
-  assert.equal(ctx.removed.length, 2);
+  assert.equal(ctx.removed.length, 4);
   assert.equal(ctx.tags.length, 0);
 });
 
@@ -113,4 +114,22 @@ test('a failed opt-out write pauses Google even if the old permission can still 
   ctx.change('{"analytics":true,"googleAnalytics":false}');
   ctx.dispatch('ia-usage-saved');
   assert.equal(ctx.win[disabled], true);
+});
+
+test('cleanup recognizes prefixed names and leaves other analytics cookies alone', () => {
+  const other = fixture(null, {}, '/', origin, '_ga=123; _ga_OTHER=abc');
+  assert.equal(other.removed.length, 0);
+  const prefixed = fixture(null, {}, '/', origin, 'ia_ga=123; ia_ga_T0B1PVRBKN=abc; _ga=321; _ga_OTHER=abc');
+  assert.deepEqual(prefixed.removed.map(value => value.split('=')[0]), ['ia_ga_T0B1PVRBKN', 'ia_ga_T0B1PVRBKN', 'ia_ga', 'ia_ga']);
+  const shared = fixture(null, {}, '/', origin, '_ga=123; _ga_OTHER=abc; _ga_T0B1PVRBKN=def');
+  assert.deepEqual(shared.removed.map(value => value.split('=')[0]), ['_ga_T0B1PVRBKN', '_ga_T0B1PVRBKN']);
+});
+
+test('the library cannot collect a query from the current URL or referring page', () => {
+  for (const [search, referrer] of [['?email=private', ''], ['', origin + '/?token=private']]) {
+    const ctx = fixture(both, {}, '/', origin, '', search, referrer);
+    ctx.show();
+    assert.equal(ctx.tags.length, 0);
+    assert.equal(ctx.win.dataLayer, undefined);
+  }
 });
