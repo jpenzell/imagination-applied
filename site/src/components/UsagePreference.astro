@@ -45,10 +45,12 @@
         googleAnalytics: control.checked && google.checked,
       }));
     } catch {
+      document.dispatchEvent(new Event('ia-usage-save-error'));
       refresh();
-      status.textContent = 'Your browser could not save this preference.';
+      status.textContent = 'Your browser could not save this preference. Google Analytics is paused on this page. Try again to save your choice.';
       return;
     }
+    document.dispatchEvent(new Event('ia-usage-saved'));
     refresh();
     if (control.checked) count('page_view');
   }

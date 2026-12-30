@@ -24,15 +24,18 @@ export function initGoogleAnalytics(win: TagWindow) {
 
   if (win[disable] === true) return; // Respect an existing browser opt-out.
   let configured = false;
+  let paused = false;
+  let lastConsent: boolean | undefined;
   const read = () => win.localStorage.getItem('cookieConsent');
   function gtag(..._args: unknown[]) {
     (win.dataLayer ??= []).push(arguments);
   }
 
   function sync() {
-    const consent = allowsGoogleAnalytics(win.navigator, read);
+    const consent = !paused && allowsGoogleAnalytics(win.navigator, read);
+    if (consent === lastConsent) return;
+    lastConsent = consent;
     const enabled = consent && knownPage(location.pathname);
-    if (win[disable] === !enabled) return;
     win[disable] = !enabled;
     if (!enabled) {
       if (configured) gtag('consent', 'update', { analytics_storage: 'denied' });
@@ -76,6 +79,14 @@ export function initGoogleAnalytics(win: TagWindow) {
     document.head.append(script);
   }
 
+  document.addEventListener('ia-usage-save-error', () => {
+    paused = true;
+    sync();
+  });
+  document.addEventListener('ia-usage-saved', () => {
+    paused = false;
+    sync();
+  });
   document.addEventListener('ia-usage-preference-change', sync);
   win.addEventListener('pageshow', sync);
   sync();
