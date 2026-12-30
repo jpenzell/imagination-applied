@@ -65,8 +65,7 @@ async function chromiumTest() {
         if (url.searchParams.get('en') === 'page_view' || (route.request().postData() ?? '').includes('en=page_view')) views++;
         return route.fulfill({status:204});
       }
-      if (url.origin === site && url.pathname === '/') return route.fulfill({contentType:'text/html',body:readFileSync('dist/index.html')});
-      if (url.origin === site && /^\/_astro\/[\w.-]+\.js$/.test(url.pathname)) return route.fulfill({contentType:'text/javascript',body:readFileSync('dist'+url.pathname)});
+      if (url.origin === site && route.request().method() === 'GET' && (url.pathname === '/' || url.pathname.startsWith('/_astro/') || url.pathname === '/styles.css')) return route.continue();
       return route.abort();
     });
     await page.goto(site + '/#qa_probe', {waitUntil:'load'});
@@ -109,7 +108,7 @@ async function chromiumTest() {
 }
 
 // One QA preview only. Never run this check from a production build or a future rebuild.
-if (process.env.CF_PAGES_BRANCH === 'verify/ia-ga4-consent-302' && Date.now() < Date.parse('2026-12-30T20:19:00Z')) {
+if (process.env.CF_PAGES_BRANCH === 'verify/ia-ga4-consent-302' && Date.now() < Date.parse('2026-12-30T20:16:00Z')) {
   for (const check of [publicAssets, chromiumTest]) {
     try { await check(); log(check.name,'passed'); }
     catch (e) { log(check.name, 'incomplete', e.name, e.message.split('\n')[0].slice(0,130)); }
