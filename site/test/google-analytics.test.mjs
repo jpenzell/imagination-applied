@@ -85,7 +85,8 @@ test('withdrawal disables measurement and removes only IA cookies, even after a 
   ctx.change('{"analytics":true,"googleAnalytics":false}');
   assert.equal(ctx.win[disabled], true);
   assert.equal(ctx.win.dataLayer.at(-1)[2].analytics_storage, 'denied');
-  assert.deepEqual(ctx.removed.map(value => value.split('=')[0]), ['_ga_T0B1PVRBKN', '_ga']);
+  assert.deepEqual(ctx.removed.map(value => value.split('=')[0]), ['_ga_T0B1PVRBKN', '_ga_T0B1PVRBKN', '_ga', '_ga']);
+  assert.equal(ctx.removed.filter(value => value.includes('Domain=imaginationapplied.ai')).length, 2);
   ctx.change(both);
   assert.equal(ctx.win[disabled], false);
   assert.equal(ctx.win.dataLayer.at(-1)[2].analytics_storage, 'granted');
@@ -101,7 +102,7 @@ test('an opt-out on a page outside the count list still removes GA cookies', () 
   assert.equal(ctx.tags.length, 0);
   assert.equal(ctx.removed.length, 0);
   ctx.change('{"analytics":false,"googleAnalytics":false}');
-  assert.equal(ctx.removed.length, 2);
+  assert.equal(ctx.removed.length, 4);
   assert.equal(ctx.tags.length, 0);
 });
 
@@ -119,5 +120,7 @@ test('cleanup recognizes prefixed names and leaves other analytics cookies alone
   const other = fixture(null, {}, '/', origin, '_ga=123; _ga_OTHER=abc');
   assert.equal(other.removed.length, 0);
   const prefixed = fixture(null, {}, '/', origin, 'ia_ga=123; ia_ga_T0B1PVRBKN=abc; _ga=321; _ga_OTHER=abc');
-  assert.deepEqual(prefixed.removed.map(value => value.split('=')[0]), ['ia_ga_T0B1PVRBKN', 'ia_ga']);
+  assert.deepEqual(prefixed.removed.map(value => value.split('=')[0]), ['ia_ga_T0B1PVRBKN', 'ia_ga_T0B1PVRBKN', 'ia_ga', 'ia_ga']);
+  const shared = fixture(null, {}, '/', origin, '_ga=123; _ga_OTHER=abc; _ga_T0B1PVRBKN=def');
+  assert.deepEqual(shared.removed.map(value => value.split('=')[0]), ['_ga_T0B1PVRBKN', '_ga_T0B1PVRBKN']);
 });

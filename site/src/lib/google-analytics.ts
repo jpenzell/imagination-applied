@@ -40,15 +40,20 @@ export function initGoogleAnalytics(win: TagWindow) {
     if (!enabled) {
       if (configured) gtag('consent', 'update', { analytics_storage: 'denied' });
       if (!consent) {
-        // Remove only this tag's host-scoped cookies, including after an offline opt-out.
+        // Remove this property's cookies even if consent was withdrawn on an untracked page.
         try {
           const names = new Set(document.cookie.split(';').map(part => part.trim().split('=')[0]));
           // The live Google tag can use the default names even with cookie_prefix.
           for (const base of ['_ga', 'ia_ga']) {
             const session = `${base}_${id.slice(2)}`;
             if (!names.has(session)) continue;
-            for (const name of [session, base]) {
-              document.cookie = `${name}=; Path=/; Max-Age=0; Secure; SameSite=Lax`;
+            // Google may use the parent domain even on www. Keep a shared client
+            // cookie if another GA property is using it.
+            const shared = [...names].some(name => name.startsWith(base + '_') && name !== session);
+            for (const name of shared ? [session] : [session, base]) {
+              for (const domain of ['', '; Domain=imaginationapplied.ai']) {
+                document.cookie = `${name}=; Path=/; Max-Age=0; Secure; SameSite=Lax${domain}`;
+              }
             }
           }
         } catch { /* Cookie access can be blocked independently of storage. */ }

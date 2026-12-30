@@ -51,7 +51,7 @@ async function chromiumTest() {
   const browser = await chromium.launch({timeout:15000});
   try {
     const page = await browser.newPage();
-    let tags = 0, views = 0, receipt = 0;
+    let tags = 0, views = 0, clean = true;
     await page.route('**/*', route => {
       const url = new URL(route.request().url());
       // Load only Google's library. Never send a second page view.
@@ -60,6 +60,7 @@ async function chromiumTest() {
         return route.continue();
       }
       if (url.hostname.endsWith('.google-analytics.com') && url.pathname.endsWith('/collect') && url.searchParams.get('tid') === id) {
+        if (url.href.includes('qa_probe') || (route.request().postData() || '').includes('qa_probe')) clean = false;
         if (url.searchParams.get('en') === 'page_view' || (route.request().postData() ?? '').includes('en=page_view')) views++;
         return route.fulfill({status:204});
       }
@@ -67,7 +68,7 @@ async function chromiumTest() {
       if (url.origin === site && /^\/_astro\/[\w.-]+\.js$/.test(url.pathname)) return route.fulfill({contentType:'text/javascript',body:readFileSync('dist'+url.pathname)});
       return route.abort();
     });
-    await page.goto(site + '/', {waitUntil:'load'});
+    await page.goto(site + '/?qa_probe=1#qa_probe', {waitUntil:'load'});
     await page.locator('details.usage-preference summary').click({timeout:5000});
     const first = page.locator('#ia-usage-preference');
     const google = page.locator('#ia-ga-preference');
@@ -78,7 +79,7 @@ async function chromiumTest() {
     log('browser confirmed tag absent by default and on totals-only consent');
     await google.check({timeout:4000});
     for (let n = 0; n < 24 && !views; n++) await page.waitForTimeout(500);
-    log('opted in, tag requests', tags, 'locally intercepted page views', views);
+    log('opted in, tag requests', tags, 'locally intercepted page views', views, 'URL probe stripped', clean);
     const names = async () => (await page.context().cookies(site)).filter(c=>c.name.includes('_ga')).map(c=>[c.name,c.domain,c.path]);
     log('analytics cookie names', JSON.stringify(await names()));
     assert.equal((await names()).length, 2);
@@ -87,6 +88,7 @@ async function chromiumTest() {
     const remaining = await names();
     log('after revoke, remaining cookie names', JSON.stringify(remaining), 'total page views', views);
     assert.equal(remaining.length, 0);
+    assert(clean);
     assert.equal(tags, 1);
     assert.equal(views, 1);
     assert.equal(await page.evaluate(() => window['ga-disable-G-T0B1PVRBKN']), true);
