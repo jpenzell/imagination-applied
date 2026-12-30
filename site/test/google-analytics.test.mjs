@@ -6,17 +6,17 @@ const both = '{"analytics":true,"googleAnalytics":true}';
 const origin = 'https://www.imaginationapplied.ai';
 const disabled = 'ga-disable-G-T0B1PVRBKN';
 
-function fixture(pref, browser = {}, path = '/', host = origin, cookies = '_ga=123; _ga_T0B1PVRBKN=abc; unrelated=1') {
+function fixture(pref, browser = {}, path = '/', host = origin, cookies = '_ga=123; _ga_T0B1PVRBKN=abc; unrelated=1', search = '', referrer = '') {
   const tags = [];
   const removed = [];
   const listeners = {};
   const win = {
-    location: { origin: host, pathname: path, search: '?email=private', hash: '#private' },
+    location: { origin: host, pathname: path, search, hash: '#private' },
     navigator: browser,
     localStorage: { getItem: () => typeof pref === 'function' ? pref() : pref },
     addEventListener: (key, fn) => { listeners[key] = fn; },
     document: {
-      referrer: 'https://example.com/private/',
+      referrer,
       addEventListener: (key, fn) => { listeners[key] = fn; },
       get cookie() { return cookies; },
       set cookie(value) { removed.push(value); },
@@ -69,17 +69,13 @@ test('consent loads GA once, omits private URL details and denies ads', () => {
   assert.equal(ctx.tags[0].async, true);
   assert.equal(ctx.tags[0].referrerPolicy, 'no-referrer');
   const queue = ctx.win.dataLayer;
-  assert.deepEqual(queue.map(a => a[0]), ['consent', 'js', 'set', 'config', 'event']);
+  assert.deepEqual(queue.map(a => a[0]), ['consent', 'js', 'config']);
   assert.equal(queue[0][2].ad_storage, 'denied');
   assert.equal(queue[0][2].ad_user_data, 'denied');
   assert.equal(queue[0][2].ad_personalization, 'denied');
-  assert.equal(queue[3][1], 'G-T0B1PVRBKN');
-  assert.equal(queue[3][2].page_location, origin + '/lab/');
-  assert.equal(queue[3][2].page_referrer, '');
-  assert.equal(queue[3][2].send_page_view, false);
-  assert.equal(queue[4][1], 'page_view');
-  assert.equal(queue[4][2].page_location, origin + '/lab/');
-  assert.equal(queue[4][2].send_to, 'G-T0B1PVRBKN');
+  assert.equal(queue[2][1], 'G-T0B1PVRBKN');
+  assert.equal(queue[2][2].page_location, origin + '/lab/');
+  assert.equal(queue[2][2].page_referrer, '');
   assert.equal(JSON.stringify(queue).includes('private'), false);
 });
 
@@ -127,4 +123,13 @@ test('cleanup recognizes prefixed names and leaves other analytics cookies alone
   assert.deepEqual(prefixed.removed.map(value => value.split('=')[0]), ['ia_ga_T0B1PVRBKN', 'ia_ga_T0B1PVRBKN', 'ia_ga', 'ia_ga']);
   const shared = fixture(null, {}, '/', origin, '_ga=123; _ga_OTHER=abc; _ga_T0B1PVRBKN=def');
   assert.deepEqual(shared.removed.map(value => value.split('=')[0]), ['_ga_T0B1PVRBKN', '_ga_T0B1PVRBKN']);
+});
+
+test('the library cannot collect a query from the current URL or referring page', () => {
+  for (const [search, referrer] of [['?email=private', ''], ['', origin + '/?token=private']]) {
+    const ctx = fixture(both, {}, '/', origin, '', search, referrer);
+    ctx.show();
+    assert.equal(ctx.tags.length, 0);
+    assert.equal(ctx.win.dataLayer, undefined);
+  }
 });

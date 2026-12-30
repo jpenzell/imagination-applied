@@ -35,7 +35,10 @@ export function initGoogleAnalytics(win: TagWindow) {
     const consent = !paused && allowsGoogleAnalytics(win.navigator, read);
     if (consent === lastConsent) return;
     lastConsent = consent;
-    const enabled = consent && knownPage(location.pathname);
+    // The Google tag can read its own URL even with page_location configured.
+    // Avoid loading it where an arbitrary query could reach a measurement request.
+    const enabled = consent && knownPage(location.pathname)
+      && !location.search && !document.referrer?.includes('?');
     win[disable] = !enabled;
     if (!enabled) {
       if (configured) gtag('consent', 'update', { analytics_storage: 'denied' });
@@ -72,19 +75,14 @@ export function initGoogleAnalytics(win: TagWindow) {
       ad_user_data: 'denied', ad_personalization: 'denied',
     });
     gtag('js', new Date());
-    const page = { page_location: location.origin + location.pathname, page_referrer: '' };
-    gtag('set', page);
     gtag('config', id, {
-      ...page,
-      send_page_view: false,
+      page_location: location.origin + location.pathname,
+      page_referrer: '',
       cookie_domain: 'none',
       cookie_prefix: 'ia',
       allow_google_signals: false,
       allow_ad_personalization_signals: false,
     });
-    // Set the location on the actual event, too. Automatic page views can use
-    // the full URL even when the configuration omits its query string.
-    gtag('event', 'page_view', { ...page, send_to: id });
     const script = document.createElement('script');
     script.async = true;
     script.referrerPolicy = 'no-referrer';

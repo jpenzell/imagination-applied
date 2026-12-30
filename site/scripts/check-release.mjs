@@ -50,48 +50,66 @@ async function chromiumTest() {
   execFileSync(join(dir,'node_modules/.bin/playwright'), ['install','chromium','--only-shell'], opts);
   const browser = await chromium.launch({timeout:15000});
   try {
-    for (const mode of ['simple','explicit','after','paused']) {
-      const page=await browser.newPage();
-      await page.route('**/*',route=>{
-        const url=new URL(route.request().url());
-        if(url.hostname==='www.googletagmanager.com' && url.pathname==='/gtag/js')return route.continue();
-        if(url.hostname.endsWith('.google-analytics.com') && url.pathname.endsWith('/collect')){
-          log(mode,'event',url.searchParams.get('en'),'dl',url.searchParams.get('dl'),'gcs',url.searchParams.get('gcs'),'body marker', (route.request().postData()||'').includes('qa_probe'));
-          return route.fulfill({status:204});
-        }
-        if(url.origin===site && url.pathname==='/')return route.fulfill({contentType:'text/html',body:'<!doctype html><title>IA test</title>'});
-        return route.abort();
-      });
-      await page.goto(site+'/?qa_probe=1');
-      await page.evaluate(({mode,id})=>{
-        window.dataLayer=[];
-        window.gtag=function(){window.dataLayer.push(arguments)};
-        const script=document.createElement('script');
-        script.src='https://www.googletagmanager.com/gtag/js?id='+id;
-        script.async=true;
-        script.referrerPolicy='no-referrer';
-        const params={page_location:location.origin+'/lab/',page_referrer:'',cookie_prefix:'ia',cookie_domain:'none',allow_google_signals:false,allow_ad_personalization_signals:false};
-        window.gtag('consent','default',{ad_storage:'denied',ad_personalization:'denied',ad_user_data:'denied',analytics_storage:'granted'});
-        function config(){
-          window.gtag('js',new Date());
-          if(mode!=='simple')window.gtag('set','page_location',params.page_location);
-          window.gtag('config',id,{...params,send_page_view:mode==='simple'});
-          if(mode!=='simple'&&mode!=='paused')window.gtag('event','page_view',{...params,send_to:id});
-        }
-        if(mode==='after')script.onload=config;else config();
-        document.head.append(script);
-      },{mode,id});
-      await page.waitForTimeout(2900);
-      log(mode,'cookie names',JSON.stringify((await page.context().cookies(site)).map(c=>c.name)));
-      await page.close();
-    }
+    const page = await browser.newPage();
+    let tags = 0, views = 0, clean = true;
+    await page.route('**/*', route => {
+      const url = new URL(route.request().url());
+      // Load only Google's library. Never send a second page view.
+      if (url.hostname === 'www.googletagmanager.com' && url.pathname === '/gtag/js' && url.searchParams.get('id') === id) {
+        tags++;
+        return route.continue();
+      }
+      if (url.hostname.endsWith('.google-analytics.com') && url.pathname.endsWith('/collect') && url.searchParams.get('tid') === id) {
+        log('fields with test marker', [...url.searchParams].filter(([,v]) => v.includes('qa_probe')).map(([k])=>k).join(','), 'dl', url.searchParams.get('dl'), 'ads',url.searchParams.get('npa'), 'storage',url.searchParams.get('gcs'));
+        if (url.href.includes('qa_probe') || (route.request().postData() || '').includes('qa_probe')) clean = false;
+        if (url.searchParams.get('en') === 'page_view' || (route.request().postData() ?? '').includes('en=page_view')) views++;
+        return route.fulfill({status:204});
+      }
+      if (url.origin === site && url.pathname === '/') return route.fulfill({contentType:'text/html',body:readFileSync('dist/index.html')});
+      if (url.origin === site && /^\/_astro\/[\w.-]+\.js$/.test(url.pathname)) return route.fulfill({contentType:'text/javascript',body:readFileSync('dist'+url.pathname)});
+      return route.abort();
+    });
+    await page.goto(site + '/#qa_probe', {waitUntil:'load'});
+    await page.locator('details.usage-preference summary').click({timeout:5000});
+    const first = page.locator('#ia-usage-preference');
+    const google = page.locator('#ia-ga-preference');
+    assert.equal(tags, 0);
+    assert.equal(await google.isChecked(), false);
+    await first.check({timeout:4000});
+    assert.equal(tags, 0);
+    log('browser confirmed tag absent by default and on totals-only consent');
+    await google.check({timeout:4000});
+    for (let n = 0; n < 24 && !views; n++) await page.waitForTimeout(500);
+    log('opted in, tag requests', tags, 'locally intercepted page views', views, 'URL probe stripped', clean);
+    const commands = await page.evaluate(()=>window.dataLayer.filter(x=>x[0]).map(x=>[x[0],x[0]==='config'?x[2]?.page_location:'']));
+    log('commands and config location',JSON.stringify(commands));
+    const names = async () => (await page.context().cookies(site)).filter(c=>c.name.includes('_ga')).map(c=>[c.name,c.domain,c.path]);
+    log('analytics cookie names', JSON.stringify(await names()));
+    assert.equal((await names()).length, 2);
+    await google.uncheck({timeout:4000});
+    await page.waitForTimeout(600);
+    const remaining = await names();
+    log('after revoke, remaining cookie names', JSON.stringify(remaining), 'total page views', views);
+    assert.equal(remaining.length, 0);
+    assert(clean);
+    assert.equal(tags, 1);
+    assert.equal(views, 1);
+    assert.equal(await page.evaluate(() => window['ga-disable-G-T0B1PVRBKN']), true);
+    await page.goto(site + '/?qa_probe=1', {waitUntil:'load'});
+    await page.locator('details.usage-preference summary').click({timeout:5000});
+    await google.check({timeout:4000});
+    await page.waitForTimeout(500);
+    assert.equal(tags, 1);
+    assert.equal(views, 1);
+    assert.equal(await page.evaluate(()=>window.dataLayer),undefined);
+    log('query-bearing page blocked before tag load');
   } finally {
     await browser.close();
   }
 }
 
 // One QA preview only. Never run this check from a production build or a future rebuild.
-if (process.env.CF_PAGES_BRANCH === 'verify/ia-ga4-consent-302' && Date.now() < Date.parse('2026-12-30T20:12:00Z')) {
+if (process.env.CF_PAGES_BRANCH === 'verify/ia-ga4-consent-302' && Date.now() < Date.parse('2026-12-30T20:19:00Z')) {
   for (const check of [publicAssets, chromiumTest]) {
     try { await check(); log(check.name,'passed'); }
     catch (e) { log(check.name, 'incomplete', e.name, e.message.split('\n')[0].slice(0,130)); }
