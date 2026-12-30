@@ -1,0 +1,96 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { initGoogleAnalytics } from '../src/lib/google-analytics.ts';
+
+const both = '{"analytics":true,"googleAnalytics":true}';
+const origin = 'https://www.imaginationapplied.ai';
+const disabled = 'ga-disable-G-T0B1PVRBKN';
+
+function fixture(pref, browser = {}, path = '/', host = origin) {
+  const tags = [];
+  const removed = [];
+  const listeners = {};
+  const win = {
+    location: { origin: host, pathname: path, search: '?email=private', hash: '#private' },
+    navigator: browser,
+    localStorage: { getItem: () => typeof pref === 'function' ? pref() : pref },
+    addEventListener: (key, fn) => { listeners[key] = fn; },
+    document: {
+      referrer: 'https://example.com/private/',
+      addEventListener: (key, fn) => { listeners[key] = fn; },
+      get cookie() { return 'ia_ga=123; ia_ga_T0B1PVRBKN=abc; unrelated=1'; },
+      set cookie(value) { removed.push(value); },
+      createElement: name => ({name}),
+      head: { append: node => tags.push(node) },
+    },
+  };
+  initGoogleAnalytics(win);
+  return {
+    win, tags, removed,
+    show: () => listeners.pageshow(),
+    change(value) {
+      pref = value;
+      listeners['ia-usage-preference-change']();
+    },
+  };
+}
+
+test('Google is never contacted on missing, legacy, incomplete, blocked or invalid consent', () => {
+  for (const pref of [null, '{}', '{', 'null', '{"analytics":true}', '{"googleAnalytics":true}',
+    '{"analytics":false,"googleAnalytics":true}', '{"analytics":true,"googleAnalytics":"true"}',
+    () => { throw Error('storage unavailable'); }]) {
+    const {win,tags} = fixture(pref);
+    assert.equal(tags.length, 0);
+    assert.equal(win.dataLayer, undefined);
+  }
+  for (const signal of [{globalPrivacyControl:true}, {doNotTrack:'1'}, {doNotTrack:'YES'}]) {
+    assert.equal(fixture(both, signal).tags.length, 0);
+  }
+});
+
+test('Google tag is limited to public paths on production hosts', () => {
+  for (const path of ['/contact/thanks/', '/404/', '/unrecognized/']) {
+    assert.equal(fixture(both, {}, path).tags.length, 0);
+  }
+  for (const host of ['http://localhost:4321', 'https://imagination-applied.pages.dev', origin + '.example']) {
+    assert.equal(fixture(both, {}, '/', host).tags.length, 0);
+  }
+  assert.equal(fixture(both, {}, '/', 'https://imaginationapplied.ai').tags.length, 1);
+});
+
+test('consent loads GA once, omits private URL details and denies ads', () => {
+  const ctx = fixture(null, {}, '/lab/');
+  ctx.change(both);
+  ctx.show();
+  ctx.change(both);
+  assert.equal(ctx.tags.length, 1);
+  assert.equal(ctx.tags[0].src, 'https://www.googletagmanager.com/gtag/js?id=G-T0B1PVRBKN');
+  assert.equal(ctx.tags[0].async, true);
+  assert.equal(ctx.tags[0].referrerPolicy, 'no-referrer');
+  const queue = ctx.win.dataLayer;
+  assert.deepEqual(queue.map(a => a[0]), ['consent', 'js', 'config']);
+  assert.equal(queue[0][2].ad_storage, 'denied');
+  assert.equal(queue[0][2].ad_user_data, 'denied');
+  assert.equal(queue[0][2].ad_personalization, 'denied');
+  assert.equal(queue[2][1], 'G-T0B1PVRBKN');
+  assert.equal(queue[2][2].page_location, origin + '/lab/');
+  assert.equal(queue[2][2].page_referrer, '');
+  assert.equal(JSON.stringify(queue).includes('private'), false);
+});
+
+test('withdrawal disables measurement and removes only IA cookies, even after a page restore', () => {
+  const ctx = fixture(both);
+  assert.equal(ctx.win[disabled], false);
+  ctx.change('{"analytics":true,"googleAnalytics":false}');
+  assert.equal(ctx.win[disabled], true);
+  assert.equal(ctx.win.dataLayer.at(-1)[2].analytics_storage, 'denied');
+  assert.deepEqual(ctx.removed.map(value => value.split('=')[0]), ['ia_ga', 'ia_ga_T0B1PVRBKN']);
+  ctx.change(both);
+  assert.equal(ctx.win[disabled], false);
+  assert.equal(ctx.win.dataLayer.at(-1)[2].analytics_storage, 'granted');
+  ctx.win.navigator.globalPrivacyControl = true;
+  ctx.show();
+  assert.equal(ctx.win[disabled], true);
+  assert.equal(ctx.tags.length, 1);
+  assert.equal(ctx.win.dataLayer.filter(a => a[0] === 'config').length, 1);
+});

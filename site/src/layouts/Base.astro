@@ -153,6 +153,10 @@ const fullTitle = path === '/' ? title : `${title} | ${SITE.name}`;
     <script type="application/ld+json" set:html={JSON.stringify(resolvedJsonLd)} />
 
     <link rel="stylesheet" href="/styles.css" />
+    <script>
+      import { initGoogleAnalytics } from '../lib/google-analytics';
+      initGoogleAnalytics(window);
+    </script>
   </head>
 
   <body>

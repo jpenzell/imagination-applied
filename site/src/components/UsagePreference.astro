@@ -2,10 +2,14 @@
   <summary>Usage preferences</summary>
   <p>Optional daily totals show page views and booking clicks. For chat, we count opens, first answers and clicks on suggested links once each per chat. First form edits and deliveries are included when form counting is also on. Totals use only the page and source category. They exclude chat text, contact details and visitor IDs.</p>
   <label><input type="checkbox" id="ia-usage-preference" /> Allow usage counts on this site</label>
+  <p id="ia-ga-info">With usage counts on, you can also allow Google Analytics. Google uses cookies to recognize this browser and measure visits and interactions on public pages. Turn it off here anytime.</p>
+  <label><input type="checkbox" id="ia-ga-preference" aria-describedby="ia-ga-info" disabled /> Also allow Google Analytics cookies</label>
   <p id="ia-usage-status" aria-live="polite"></p>
 </details>
 <script>
   import { analyticsSignalBlocked, isChatUsageEvent, knownPage, optedIn, usageBucket, type ChatUsageEvent } from '../lib/usage-counts';
+  import { allowsGoogleAnalytics } from '../lib/google-analytics';
+  const google = document.querySelector<HTMLInputElement>('#ia-ga-preference')!;
   const control = document.querySelector<HTMLInputElement>('#ia-usage-preference')!;
   const status = document.querySelector<HTMLElement>('#ia-usage-status')!;
   const read = () => localStorage.getItem('cookieConsent');
@@ -21,30 +25,40 @@
     }).catch(() => {});
   }
   control.closest('details')!.hidden = false;
-  control.checked = optedIn(navigator, read);
-  if (analyticsSignalBlocked(navigator)) {
-    control.disabled = true;
-    status.textContent = 'Your browser privacy signal turns counts off.';
+  function refresh() {
+    control.disabled = analyticsSignalBlocked(navigator);
+    control.checked = optedIn(navigator, read);
+    google.disabled = !control.checked;
+    google.checked = allowsGoogleAnalytics(navigator, read);
+    status.textContent = control.disabled ? 'Your browser privacy signal turns counts off.'
+      : google.checked ? 'Usage counts and Google Analytics are on.'
+      : control.checked ? 'Usage counts are on. Google Analytics is off.'
+      : 'Usage counts and Google Analytics are off.';
+    document.dispatchEvent(new Event('ia-usage-preference-change'));
   }
-  control.addEventListener('change', () => {
+  function save() {
     try {
       let otherPreferences = {};
       try { otherPreferences = JSON.parse(read() ?? '{}') ?? {}; } catch { /* Replace invalid preference. */ }
-      localStorage.setItem('cookieConsent', JSON.stringify({...otherPreferences, analytics: control.checked}));
-      status.textContent = control.checked ? 'Usage counts are on.' : 'Usage counts are off.';
-      document.dispatchEvent(new Event('ia-usage-preference-change'));
-      if (control.checked) count('page_view');
+      localStorage.setItem('cookieConsent', JSON.stringify({
+        ...otherPreferences, analytics: control.checked,
+        googleAnalytics: control.checked && google.checked,
+      }));
     } catch {
-      control.checked = false;
+      refresh();
       status.textContent = 'Your browser could not save this preference.';
+      return;
     }
-  });
+    refresh();
+    if (control.checked) count('page_view');
+  }
+  control.addEventListener('change', save);
+  google.addEventListener('change', save);
   window.addEventListener('storage', event => {
-    if (event.key !== 'cookieConsent' && event.key !== null) return;
-    control.checked = optedIn(navigator, read);
-    if (!control.disabled) status.textContent = control.checked ? 'Usage counts are on.' : 'Usage counts are off.';
-    document.dispatchEvent(new Event('ia-usage-preference-change'));
+    if (event.key === 'cookieConsent' || event.key === null) refresh();
   });
+  window.addEventListener('pageshow', refresh);
+  refresh();
   count('page_view');
   document.addEventListener('ia-chat-usage', event => {
     if (event instanceof CustomEvent && isChatUsageEvent(event.detail)) count(event.detail);
