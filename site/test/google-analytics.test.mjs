@@ -6,7 +6,7 @@ const both = '{"analytics":true,"googleAnalytics":true}';
 const origin = 'https://www.imaginationapplied.ai';
 const disabled = 'ga-disable-G-T0B1PVRBKN';
 
-function fixture(pref, browser = {}, path = '/', host = origin) {
+function fixture(pref, browser = {}, path = '/', host = origin, cookies = '_ga=123; _ga_T0B1PVRBKN=abc; unrelated=1') {
   const tags = [];
   const removed = [];
   const listeners = {};
@@ -18,7 +18,7 @@ function fixture(pref, browser = {}, path = '/', host = origin) {
     document: {
       referrer: 'https://example.com/private/',
       addEventListener: (key, fn) => { listeners[key] = fn; },
-      get cookie() { return 'ia_ga=123; ia_ga_T0B1PVRBKN=abc; unrelated=1'; },
+      get cookie() { return cookies; },
       set cookie(value) { removed.push(value); },
       createElement: name => ({name}),
       head: { append: node => tags.push(node) },
@@ -85,7 +85,7 @@ test('withdrawal disables measurement and removes only IA cookies, even after a 
   ctx.change('{"analytics":true,"googleAnalytics":false}');
   assert.equal(ctx.win[disabled], true);
   assert.equal(ctx.win.dataLayer.at(-1)[2].analytics_storage, 'denied');
-  assert.deepEqual(ctx.removed.map(value => value.split('=')[0]), ['ia_ga', 'ia_ga_T0B1PVRBKN']);
+  assert.deepEqual(ctx.removed.map(value => value.split('=')[0]), ['_ga_T0B1PVRBKN', '_ga']);
   ctx.change(both);
   assert.equal(ctx.win[disabled], false);
   assert.equal(ctx.win.dataLayer.at(-1)[2].analytics_storage, 'granted');
@@ -113,4 +113,11 @@ test('a failed opt-out write pauses Google even if the old permission can still 
   ctx.change('{"analytics":true,"googleAnalytics":false}');
   ctx.dispatch('ia-usage-saved');
   assert.equal(ctx.win[disabled], true);
+});
+
+test('cleanup recognizes prefixed names and leaves other analytics cookies alone', () => {
+  const other = fixture(null, {}, '/', origin, '_ga=123; _ga_OTHER=abc');
+  assert.equal(other.removed.length, 0);
+  const prefixed = fixture(null, {}, '/', origin, 'ia_ga=123; ia_ga_T0B1PVRBKN=abc; _ga=321; _ga_OTHER=abc');
+  assert.deepEqual(prefixed.removed.map(value => value.split('=')[0]), ['ia_ga_T0B1PVRBKN', 'ia_ga']);
 });

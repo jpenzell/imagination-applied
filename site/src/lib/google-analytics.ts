@@ -42,9 +42,12 @@ export function initGoogleAnalytics(win: TagWindow) {
       if (!consent) {
         // Remove only this tag's host-scoped cookies, including after an offline opt-out.
         try {
-          for (const part of document.cookie.split(';')) {
-            const name = part.trim().split('=')[0];
-            if (name === 'ia_ga' || name === 'ia_ga_T0B1PVRBKN') {
+          const names = new Set(document.cookie.split(';').map(part => part.trim().split('=')[0]));
+          // The live Google tag can use the default names even with cookie_prefix.
+          for (const base of ['_ga', 'ia_ga']) {
+            const session = `${base}_${id.slice(2)}`;
+            if (!names.has(session)) continue;
+            for (const name of [session, base]) {
               document.cookie = `${name}=; Path=/; Max-Age=0; Secure; SameSite=Lax`;
             }
           }

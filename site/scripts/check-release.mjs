@@ -1,5 +1,5 @@
 import {execFileSync} from 'node:child_process';
-import {mkdtempSync} from 'node:fs';
+import {mkdtempSync, readFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createRequire} from 'node:module';
@@ -54,18 +54,18 @@ async function chromiumTest() {
     let tags = 0, views = 0, receipt = 0;
     await page.route('**/*', route => {
       const url = new URL(route.request().url());
-      if (url.hostname === 'www.googletagmanager.com' && url.pathname === '/gtag/js' && url.searchParams.get('id') === id) tags++;
-      const own = ['imaginationapplied.ai','www.imaginationapplied.ai'].includes(url.hostname);
-      if ((own && !url.pathname.startsWith('/api/') && route.request().method() === 'GET') ||
-          url.hostname === 'www.googletagmanager.com' || url.hostname.endsWith('.google-analytics.com')) return route.continue();
-      return route.abort();
-    });
-    page.on('response', r => {
-      const u = new URL(r.url());
-      if (u.hostname.endsWith('.google-analytics.com') && u.pathname.endsWith('/collect') && u.searchParams.get('tid') === id) {
-        const view = u.searchParams.get('en') === 'page_view' || (r.request().postData() ?? '').includes('en=page_view');
-        if (view) {views++; receipt=r.status();}
+      // Load only Google's library. Never send a second page view.
+      if (url.hostname === 'www.googletagmanager.com' && url.pathname === '/gtag/js' && url.searchParams.get('id') === id) {
+        tags++;
+        return route.continue();
       }
+      if (url.hostname.endsWith('.google-analytics.com') && url.pathname.endsWith('/collect') && url.searchParams.get('tid') === id) {
+        if (url.searchParams.get('en') === 'page_view' || (route.request().postData() ?? '').includes('en=page_view')) views++;
+        return route.fulfill({status:204});
+      }
+      if (url.origin === site && url.pathname === '/') return route.fulfill({contentType:'text/html',body:readFileSync('dist/index.html')});
+      if (url.origin === site && /^\/_astro\/[\w.-]+\.js$/.test(url.pathname)) return route.fulfill({contentType:'text/javascript',body:readFileSync('dist'+url.pathname)});
+      return route.abort();
     });
     await page.goto(site + '/', {waitUntil:'load'});
     await page.locator('details.usage-preference summary').click({timeout:5000});
@@ -78,9 +78,10 @@ async function chromiumTest() {
     log('browser confirmed tag absent by default and on totals-only consent');
     await google.check({timeout:4000});
     for (let n = 0; n < 24 && !views; n++) await page.waitForTimeout(500);
-    log('opted in, tag requests', tags, 'matching page views', views, 'response status', receipt);
-    const names = async () => (await page.context().cookies(site)).map(c=>c.name).filter(name=>name.includes('_ga'));
+    log('opted in, tag requests', tags, 'locally intercepted page views', views);
+    const names = async () => (await page.context().cookies(site)).filter(c=>c.name.includes('_ga')).map(c=>[c.name,c.domain,c.path]);
     log('analytics cookie names', JSON.stringify(await names()));
+    assert.equal((await names()).length, 2);
     await google.uncheck({timeout:4000});
     await page.waitForTimeout(600);
     const remaining = await names();
@@ -88,14 +89,14 @@ async function chromiumTest() {
     assert.equal(remaining.length, 0);
     assert.equal(tags, 1);
     assert.equal(views, 1);
-    assert(receipt >= 200 && receipt < 300);
+    assert.equal(await page.evaluate(() => window['ga-disable-G-T0B1PVRBKN']), true);
   } finally {
     await browser.close();
   }
 }
 
 // One QA preview only. Never run this check from a production build or a future rebuild.
-if (process.env.CF_PAGES_BRANCH === 'verify/ia-ga4-consent-302' && Date.now() < Date.parse('2026-12-30T20:07:00Z')) {
+if (process.env.CF_PAGES_BRANCH === 'verify/ia-ga4-consent-302' && Date.now() < Date.parse('2026-12-30T20:12:00Z')) {
   for (const check of [publicAssets, chromiumTest]) {
     try { await check(); log(check.name,'passed'); }
     catch (e) { log(check.name, 'incomplete', e.name, e.message.split('\n')[0].slice(0,130)); }
