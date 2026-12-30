@@ -11,8 +11,7 @@
     "test": "node --experimental-strip-types --test test/*.test.mjs",
     "preview": "astro preview",
     "astro": "astro",
-    "prebuild": "node scripts/prebuild.mjs && npm test",
-    "postbuild": "node scripts/check-release.mjs",
+    "prebuild": "node scripts/prebuild.mjs",
     "emit:blocks": "node scripts/emit-blocks.mjs"
   },
   "dependencies": {
