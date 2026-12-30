@@ -60,6 +60,7 @@ async function chromiumTest() {
         return route.continue();
       }
       if (url.hostname.endsWith('.google-analytics.com') && url.pathname.endsWith('/collect') && url.searchParams.get('tid') === id) {
+        log('fields with test marker', [...url.searchParams].filter(([,v]) => v.includes('qa_probe')).map(([k])=>k).join(','), 'dl', url.searchParams.get('dl'), 'ads',url.searchParams.get('npa'), 'storage',url.searchParams.get('gcs'));
         if (url.href.includes('qa_probe') || (route.request().postData() || '').includes('qa_probe')) clean = false;
         if (url.searchParams.get('en') === 'page_view' || (route.request().postData() ?? '').includes('en=page_view')) views++;
         return route.fulfill({status:204});
@@ -80,6 +81,8 @@ async function chromiumTest() {
     await google.check({timeout:4000});
     for (let n = 0; n < 24 && !views; n++) await page.waitForTimeout(500);
     log('opted in, tag requests', tags, 'locally intercepted page views', views, 'URL probe stripped', clean);
+    const commands = await page.evaluate(()=>window.dataLayer.filter(x=>x[0]).map(x=>[x[0],x[0]==='config'?x[2]?.page_location:'']));
+    log('commands and config location',JSON.stringify(commands));
     const names = async () => (await page.context().cookies(site)).filter(c=>c.name.includes('_ga')).map(c=>[c.name,c.domain,c.path]);
     log('analytics cookie names', JSON.stringify(await names()));
     assert.equal((await names()).length, 2);
