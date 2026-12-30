@@ -69,13 +69,17 @@ test('consent loads GA once, omits private URL details and denies ads', () => {
   assert.equal(ctx.tags[0].async, true);
   assert.equal(ctx.tags[0].referrerPolicy, 'no-referrer');
   const queue = ctx.win.dataLayer;
-  assert.deepEqual(queue.map(a => a[0]), ['consent', 'js', 'config']);
+  assert.deepEqual(queue.map(a => a[0]), ['consent', 'js', 'set', 'config', 'event']);
   assert.equal(queue[0][2].ad_storage, 'denied');
   assert.equal(queue[0][2].ad_user_data, 'denied');
   assert.equal(queue[0][2].ad_personalization, 'denied');
-  assert.equal(queue[2][1], 'G-T0B1PVRBKN');
-  assert.equal(queue[2][2].page_location, origin + '/lab/');
-  assert.equal(queue[2][2].page_referrer, '');
+  assert.equal(queue[3][1], 'G-T0B1PVRBKN');
+  assert.equal(queue[3][2].page_location, origin + '/lab/');
+  assert.equal(queue[3][2].page_referrer, '');
+  assert.equal(queue[3][2].send_page_view, false);
+  assert.equal(queue[4][1], 'page_view');
+  assert.equal(queue[4][2].page_location, origin + '/lab/');
+  assert.equal(queue[4][2].send_to, 'G-T0B1PVRBKN');
   assert.equal(JSON.stringify(queue).includes('private'), false);
 });
 

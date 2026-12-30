@@ -72,14 +72,19 @@ export function initGoogleAnalytics(win: TagWindow) {
       ad_user_data: 'denied', ad_personalization: 'denied',
     });
     gtag('js', new Date());
+    const page = { page_location: location.origin + location.pathname, page_referrer: '' };
+    gtag('set', page);
     gtag('config', id, {
-      page_location: location.origin + location.pathname,
-      page_referrer: '',
+      ...page,
+      send_page_view: false,
       cookie_domain: 'none',
       cookie_prefix: 'ia',
       allow_google_signals: false,
       allow_ad_personalization_signals: false,
     });
+    // Set the location on the actual event, too. Automatic page views can use
+    // the full URL even when the configuration omits its query string.
+    gtag('event', 'page_view', { ...page, send_to: id });
     const script = document.createElement('script');
     script.async = true;
     script.referrerPolicy = 'no-referrer';
